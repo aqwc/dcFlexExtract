@@ -91,7 +91,9 @@ _HELP = (
          "exact (default): the spectral sums are evaluated at the grid points. mars: the same steps as MARS (full "
          "T639 synthesis on a Gaussian grid whose longitudes coincide with the grid, then linear interpolation in "
          "latitude), which smooths short waves, mostly in ETADOT, and reproduces MARS-route fields to numerical "
-         "precision. Use it only for consistency with MARS-route data; it is not better data."),
+         "precision. Use it only for consistency with MARS-route data; it is not better data. Give download and "
+         "process the same value: both stop if existing files were made with the other one (noted in "
+         "arco_gridding.txt)."),
         ("--pressure lnsp|sp|spectral", "where the surface pressure comes from (default lnsp). lnsp: exp(gridded "
          "LNSP), carried in the model-level request, no Fortran. sp: ECMWF single-levels surface_pressure, no "
          "Fortran. spectral: spectral LNSP through the Fortran calc_etadot, flex_extract's way. Use the same "
@@ -253,6 +255,7 @@ def _cfg(a):
 
 
 def cmd_process(a):
+    from . import gridrecord
     from .gribcount import count_messages
     from .process import build_hour, hours, missing, out_name
     from .rawindex import RawIndex
@@ -280,6 +283,18 @@ def cmd_process(a):
             return 2
         LOG.warning("raw data of another area or grid is left out (this domain: %s). Found: %s", want, found)
     out = Path(cfg.outdir)
+    # --gridding of the raw model-level files that come from ARCO-ERA5 (none with MARS-route data) and of earlier output
+    arco_dirs = sorted({Path(p).parent.parent for p in ix.used_paths() if Path(p).name.startswith("ARCO_ML_")})
+    old_output = gridrecord.has_outputs(cfg, out)
+    try:
+        confirmed = [gridrecord.check(d, cfg.gridding, "the raw model-level files") for d in arco_dirs]
+        if old_output and (gridrecord.read(out) is not None or cfg.gridding != era5.DEFAULT_GRIDDING
+                           or cfg.source != "mars" or arco_dirs):
+            gridrecord.check(out, cfg.gridding, "the hourly files")
+    except gridrecord.GriddingMismatch as e:
+        LOG.error("%s", e)
+        return 2
+    record_due = not old_output                              # with the first hourly file of a directory
     out.mkdir(parents=True, exist_ok=True)
     scratch = Path(a.scratch) if a.scratch else out / ".scratch"
     bad = 0
@@ -290,6 +305,12 @@ def cmd_process(a):
             bad += bool(miss)
             continue
         existed = (out / out_name(cfg, T)).exists()
+        if record_due:
+            if confirmed and all(confirmed):
+                gridrecord.write(out, cfg.gridding)
+            else:
+                gridrecord.forget(out)                          # a record left over from files that are gone
+            record_due = False
         f = build_hour(ix, cfg, T, a.exe, out, scratch, a.keep_scratch, a.etadot_boundary)
         if existed:
             LOG.info("exists, skipped: %s", f.name)
@@ -331,7 +352,15 @@ def _arco_sources(cfg):
         except ImportError:
             raise SystemExit("dcfe: --source arco needs the Python package netCDF4, which this Python does not have. "
                              "Run './dcfe.sh setup --no-fortran' (it installs only what is missing), or load a module that provides it.")
-    from . import arco
+    from . import arco, gridrecord
+    domain = cfg.rawdir / cfg.domain_tag
+    try:                                                   # before anything is sent or downloaded
+        if gridrecord.arco_files(domain):
+            gridrecord.check(domain, cfg.gridding, "the model-level files")
+        if gridrecord.has_outputs(cfg, cfg.outdir) and gridrecord.read(cfg.outdir) is not None:
+            gridrecord.check(cfg.outdir, cfg.gridding, "the hourly files")
+    except gridrecord.GriddingMismatch as e:
+        raise SystemExit(f"dcfe: {e}")
     cache = None
     if cfg.arco_cache is not None:
         from .arcocache import ObjectCache

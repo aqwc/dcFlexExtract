@@ -33,7 +33,7 @@ from typing import Callable
 
 import numpy as np
 
-from . import era5, spectral
+from . import era5, gridrecord, spectral
 from .arcocache import ObjectCache
 from .config import Config
 
@@ -359,6 +359,8 @@ class ArcoDownloader:
         h = b.build(T)
         path = hour_path(self.cfg, T)
         path.parent.mkdir(parents=True, exist_ok=True)
+        if not gridrecord.arco_files(path.parent.parent):       # the first file here: record how all of them are made
+            gridrecord.write(path.parent.parent, self.cfg.gridding)
         part = path.with_name(path.name + ".part")
         with open(part, "wb") as f:
             for m in messages(self.cfg, h, b.A, b.B):

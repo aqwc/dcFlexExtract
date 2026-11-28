@@ -138,7 +138,7 @@ body2 = HEAD % dict(title="ETADOT Checks", css=CSS, a1="", a2=' aria-current="pa
 <h2>Checks</h2>
 <div class="tw"><table><thead><tr><th>Check</th><th>What</th><th>Result</th></tr></thead><tbody>{tr}</tbody></table></div>
 <h2>Still open</h2>
-<ul><li>FLEXPART has not been run on either route.</li>
+<ul><li>FLEXPART has since been run on both routes (one backward case without deposition): see <i>What FLEXPART makes of it</i> in the README.</li>
 <li>Only one hour has been checked, on a small box and on one 20°×20° area.</li></ul>
 """ + TAIL
 open("index.html", "w").write(HEAD % dict(title="ETADOT Routes", css=CSS, a1=' aria-current="page"', a2="") + body1_text) if False else None
