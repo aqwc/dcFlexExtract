@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>README</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>body{max-width:60em}table{border-collapse:collapse}th,td{border:1px solid #ccc;padding:4px 10px}pre{background:#f6f8fa;padding:12px;overflow:auto}video{max-width:100%}</style>
+  <script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";
+  for (const pre of document.querySelectorAll("pre.mermaid")) pre.textContent = pre.textContent;
+  mermaid.run();
+  </script>
+</head>
+<body>
+<h1 id="dcflexextract">dcFlexExtract</h1>
+<p>ERA5 → hourly FLEXPART input files, with the download
+<strong>decoupled</strong> from the post-processing.</p>
+<h2 id="in-short">In short</h2>
+<pre><code>A=&quot;--start 20230830 --end 20230902 --area 61 21 59 25 --levels 60 137 --source mixed --outdir /scratch/me/run1&quot;
+
+./dcfe.sh setup --no-fortran     # once: checks Python packages, installs only what is missing
+./dcfe.sh download $A            # model levels from ARCO-ERA5 (no queue), surface and fluxes from CDS; safe to stop and restart
+./dcfe.sh process  $A            # writes /scratch/me/run1/EA025YYMMDDHH, one file per hour, ready for FLEXPART</code></pre>
+<ul>
+<li><strong>You choose</strong> dates, area, grid and model levels.
+Everything else is fixed; only ERA5 is supported.</li>
+<li><strong><code>download</code></strong> survives interruptions and
+never throws away what it has. <strong><code>process</code></strong>
+turns <em>any</em> directory of compliant ERA5 GRIB files (downloaded by
+<code>download</code> or by hand) into the hourly files.</li>
+<li><strong><code>--source</code></strong> decides where the data comes
+from (see the first chart). <code>mixed</code> is the fast route and the
+one the examples use: the model levels come from Google's public
+ARCO-ERA5 without a queue. ARCO ends a few weeks before today; for later
+days <code>download</code> stops <em>before</em> sending anything and
+tells you to use <code>--source mars</code> from a given date.
+<code>arco</code> needs no CDS account at all. <code>mars</code>
+(everything from CDS/MARS) is what the program does if
+<code>--source</code> is left out.</li>
+<li><code>./dcfe.sh --help</code> lists all options with their use,
+<code>./dcfe.sh &lt;command&gt; --help</code> shows one command.</li>
+</ul>
+<h3 id="how-the-data-flows">How the data flows</h3>
+<pre class="mermaid"><code>flowchart LR
+  subgraph SRC[&quot;download: resumable, one raw file per day, hour or request&quot;]
+    direction TB
+    Z[&quot;&lt;b&gt;ARCO-ERA5&lt;/b&gt; (Google, no queue)&lt;br/&gt;model levels: T U V Q CLWC CIWC LNSP&lt;br/&gt;ETADOT from mass continuity&quot;]
+    NC[&quot;&lt;b&gt;ARCO-ERA5 NetCDF&lt;/b&gt; (no queue)&lt;br/&gt;surface, flux, static fields&quot;]
+    SL[&quot;&lt;b&gt;CDS single levels&lt;/b&gt; (queue of minutes)&lt;br/&gt;surface, flux, static fields&quot;]
+    ML[&quot;&lt;b&gt;CDS / MARS&lt;/b&gt; (queue of hours to days)&lt;br/&gt;model levels, all fields&quot;]
+  end
+  Z -- &quot;mixed, arco&quot; --&gt; RAW[(&quot;raw GRIB files&lt;br/&gt;&amp;lt;outdir&amp;gt;/raw&quot;)]
+  SL -- &quot;mars, mixed&quot; --&gt; RAW
+  NC -- &quot;arco&quot; --&gt; RAW
+  ML -- &quot;mars&quot; --&gt; RAW
+  RAW --&gt; P[&quot;&lt;b&gt;process&lt;/b&gt;&lt;br/&gt;fluxes: accumulations to rates&lt;br/&gt;ETADOT: vertical velocity from the ground&lt;br/&gt;surface pressure from LNSP&quot;]
+  P --&gt; OUT[&quot;&lt;b&gt;EA025YYMMDDHH&lt;/b&gt;&lt;br/&gt;one file per hour for FLEXPART&quot;]
+  OWN[&quot;your own compliant ERA5 GRIB files&quot;] -.-&gt; RAW</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th><code>--source</code></th>
+<th>model levels</th>
+<th>surface, flux, static</th>
+<th>needs</th>
+<th>speed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>mars</code> (program default)</td>
+<td>CDS/MARS</td>
+<td>CDS</td>
+<td>CDS account</td>
+<td>the MARS queue: hours to days</td>
+</tr>
+<tr class="even">
+<td><code>mixed</code></td>
+<td>ARCO-ERA5</td>
+<td>CDS</td>
+<td>CDS account, <code>numcodecs</code></td>
+<td>no queue for the model levels, CDS single levels in minutes</td>
+</tr>
+<tr class="odd">
+<td><code>arco</code></td>
+<td>ARCO-ERA5</td>
+<td>ARCO-ERA5 NetCDF</td>
+<td><code>numcodecs</code>, <code>netCDF4</code></td>
+<td>no queue, no account; reads about 0.75 GB per day plus 0.8 GB per
+hour</td>
+</tr>
+</tbody>
+</table>
+<h3 id="which-route">Which route?</h3>
+<pre class="mermaid"><code>flowchart TD
+  Q1{&quot;Does your period end more than&lt;br/&gt;a few weeks before today?&quot;}
+  Q1 -- no --&gt; M[&quot;&lt;b&gt;--source mars&lt;/b&gt;&lt;br/&gt;ARCO has not caught up; &lt;code&gt;download&lt;/code&gt; says from which date&quot;]
+  Q1 -- yes --&gt; Q2{&quot;Do you have a CDS account?&quot;}
+  Q2 -- no --&gt; A[&quot;&lt;b&gt;--source arco&lt;/b&gt;&lt;br/&gt;everything from ARCO-ERA5&quot;]
+  Q2 -- yes --&gt; X[&quot;&lt;b&gt;--source mixed&lt;/b&gt;&lt;br/&gt;fast, the usual choice&quot;]
+  X --&gt; Q3{&quot;Must the fields match&lt;br/&gt;older MARS-route data?&quot;}
+  A --&gt; Q3
+  Q3 -- yes --&gt; G[&quot;add &lt;b&gt;--gridding mars&lt;/b&gt;&lt;br/&gt;same smoothing as MARS&lt;br/&gt;(not better data, only comparable)&quot;]
+  Q3 -- no --&gt; E[&quot;keep &lt;b&gt;--gridding exact&lt;/b&gt; (default)&lt;br/&gt;spectral fields evaluated exactly at your grid points&quot;]</code></pre>
+<h3 id="where-etadot-comes-from">Where ETADOT comes from</h3>
+<p>ARCO-ERA5 does not hold the model's vertical velocity, so
+<code>mixed</code> and <code>arco</code> compute it from the mass
+continuity equation with the divergence of <strong>all 137
+levels</strong>. It agrees within about 1 % (rms) with the model's own
+spectral ETADOT (1.4 % in a longer test). MARS delivers the same
+spectral field, but smooths it on its way to a 0.25° grid, which is why
+the two routes differ by about 8-12 % in ETADOT.</p>
+<pre class="mermaid"><code>flowchart LR
+  subgraph ARCO[&quot;mixed / arco&quot;]
+    D[&quot;divergence, vorticity, LNSP&lt;br/&gt;spectral T639, all 137 levels&quot;] --&gt; C[&quot;mass continuity&lt;br/&gt;at your grid points&quot;] --&gt; E1[&quot;ETADOT&quot;]
+  end
+  subgraph MARSR[&quot;mars&quot;]
+    S[&quot;ETADOT as spectral T639&lt;br/&gt;(archived by the model)&quot;] --&gt; N[&quot;Gaussian grid N360,&lt;br/&gt;then linear in latitude&quot;] --&gt; E2[&quot;ETADOT, slightly smoothed&quot;]
+  end
+  E1 -. &quot;about 1 % from the spectral field&quot; .- S
+  E1 -. &quot;about 8-12 % from&quot; .- E2</code></pre>
+<p>Details and checks: <a
+href="#exact-or-mars-gridding---gridding"><em>Exact or MARS
+gridding</em></a>.</p>
+<video src="docs/mars_server_persp.mp4" controls muted width="100%">
+  Your viewer does not play embedded video:
+  <a href="docs/mars_server_persp.mp4">watch docs/mars_server_persp.mp4</a>.
+</video>
+
+<p><em>The MARS server procedure (video, <a
+href="docs/mars_server_persp.mp4">direct link</a>).</em></p>
+<h2 id="options">Options</h2>
+<p><strong>Domain options</strong> (<code>plan</code>,
+<code>download</code>, <code>process</code>; use the same values for all
+three):</p>
+<table>
+<thead>
+<tr class="header">
+<th>option</th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>--start YYYYMMDD</code> / <code>--end YYYYMMDD</code></td>
+<td>first and last day, inclusive; how they are chunked for CDS is not
+your concern</td>
+</tr>
+<tr class="even">
+<td><code>--area N W S E</code></td>
+<td>latitude/longitude rectangle, degrees</td>
+</tr>
+<tr class="odd">
+<td><code>--grid</code></td>
+<td><code>0.25</code> (default) or <code>0.5</code></td>
+</tr>
+<tr class="even">
+<td><code>--levels FIRST LAST</code></td>
+<td>model levels, default <code>60 137</code> (137 is the lowest level,
+at the surface). All levels of a run go into one request</td>
+</tr>
+<tr class="odd">
+<td><code>--source</code></td>
+<td><code>mars</code> (default, everything from CDS/MARS),
+<code>mixed</code> (model levels from ARCO-ERA5, no queue, the rest from
+CDS) or <code>arco</code> (everything from ARCO-ERA5, no CDS account);
+see <em>Model levels from ARCO-ERA5</em> below</td>
+</tr>
+<tr class="even">
+<td><code>--arco-cache DIR</code></td>
+<td>for <code>download</code> with <code>--source mixed</code> or
+<code>arco</code>: keep the global ARCO data in DIR and reuse it for any
+area (<code>plan</code> and <code>process</code> ignore it); see
+<em>Keeping the global data</em> below</td>
+</tr>
+<tr class="odd">
+<td><code>--gridding</code></td>
+<td>with <code>--source mixed</code> or <code>arco</code>:
+<code>exact</code> (default) or <code>mars</code>, how the spectral
+fields are put on the grid; one gridding per directory; see <em>Exact or
+MARS gridding</em> below</td>
+</tr>
+<tr class="even">
+<td><code>--pressure</code></td>
+<td>surface pressure source: <code>lnsp</code> (default),
+<code>sp</code>, <code>spectral</code>; see <em>Surface pressure</em>
+below</td>
+</tr>
+<tr class="odd">
+<td><code>--outdir DIR</code></td>
+<td>where everything of the run goes (default <code>out</code>): hourly
+files, raw data in <code>DIR/raw</code>, logs in
+<code>DIR/logs</code></td>
+</tr>
+<tr class="even">
+<td><code>--rawdir DIR</code></td>
+<td>raw GRIB files (default <code>&lt;outdir&gt;/raw</code>);
+<code>process</code> searches it recursively</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>download</code>:</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th>option</th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>--once</code></td>
+<td>one step (collect finished jobs, submit new ones), then exit; for
+cron or short jobs. Without it the program loops until everything is
+done</td>
+</tr>
+<tr class="even">
+<td><code>--poll SECONDS</code></td>
+<td>wait when nothing changed, and the shortest time between two status
+checks of the same queued CDS job (default 60). A refused request is
+split and its parts are submitted at once, without waiting, so a short
+<code>--poll</code> is not needed to speed that up (and a very short one
+means many status calls to CDS)</td>
+</tr>
+<tr class="odd">
+<td><code>--inflight-mars N</code></td>
+<td>open MARS jobs, i.e. model levels (default 2); MARS runs one request
+per user at a time, the others wait</td>
+</tr>
+<tr class="even">
+<td><code>--inflight-sfc N</code></td>
+<td>open single-levels jobs (default 3)</td>
+</tr>
+<tr class="odd">
+<td><code>--split-order LIST</code></td>
+<td>how a request that CDS refuses is made smaller, first to last: any
+of <code>days</code>, <code>variables</code>, <code>area</code>,
+<code>levels</code>, <code>hours</code> (default in that order); kinds
+left out are never used. See <em>What the downloader does</em></td>
+</tr>
+<tr class="even">
+<td><code>--spans ML=30,SL=31</code></td>
+<td>days per request to try first, by group
+(<code>ML LNSP SL SP FLUX</code>); default: the whole period
+(single-level groups: one calendar month). Normally not needed</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>process</code>:</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th>option</th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>--check</code></td>
+<td>only report what is missing for each hour; writes nothing</td>
+</tr>
+<tr class="even">
+<td><code>--remove-raw</code></td>
+<td>when every hour is written, delete the raw files the run used and
+the download manifest; see <em>Removing raw files</em></td>
+</tr>
+<tr class="odd">
+<td><code>--etadot-boundary ground|top</code></td>
+<td>vertical velocity integrated from the ground (default) or, as
+flex_extract did, from the top of the retrieved levels; see <em>Vertical
+velocity</em></td>
+</tr>
+<tr class="even">
+<td><code>--exe PATH</code></td>
+<td>the <code>calc_etadot</code> executable (only for
+<code>--pressure spectral</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>--scratch DIR</code>, <code>--keep-scratch</code></td>
+<td>per-hour working files (default
+<code>&lt;outdir&gt;/.scratch</code>); keep them after the run</td>
+</tr>
+</tbody>
+</table>
+<h4 id="removing-raw-files">Removing raw files</h4>
+<p><code>process</code> keeps the raw files, so it can be re-run with
+other options. <code>process --remove-raw</code> deletes them after the
+last hourly file has been written, never earlier and never if any hour
+is missing. It removes only raw files that were used and whose data all
+lie within the period plus one day either side (the flux padding), so a
+file that also holds other days is kept (and reported). Empty
+directories and the finished <code>manifest.json</code> go too, so a
+later <code>download</code> starts afresh. It cannot be undone. Output
+files are not touched.</p>
+<p><strong><code>plan</code></strong> also takes
+<code>--show-request</code> (print the CDS request bodies) and
+<code>--spans</code>. <strong><code>cleanup</code></strong> takes
+<code>--outdir</code> and <code>--yes</code> (really delete finished CDS
+jobs; without it only the number is shown).
+<strong><code>setup</code></strong> takes <code>--no-fortran</code>.</p>
+<h2 id="origin-and-licence">Origin and licence</h2>
+<p>dcFlexExtract builds on <strong>flex_extract</strong> by <strong>Anne
+Philipp, Leopold Haimberger and Petra Seibert</strong> (<a
+href="https://www.flexpart.eu/wiki/FpInputMetEcmwf">https://www.flexpart.eu/wiki/FpInputMetEcmwf</a>):
+the processing chain, the Fortran program <code>calc_etadot</code> and
+the flux disaggregation come from their work, and we are grateful for
+it. Please cite Tipka, Haimberger and Seibert, Geosci. Model Dev. 13,
+5277-5310, 2020 (<a
+href="https://doi.org/10.5194/gmd-13-5277-2020">https://doi.org/10.5194/gmd-13-5277-2020</a>)
+when you use this software, and Hittmeir, Philipp and Seibert, GMD 11,
+2503-2523, 2018 for the flux disaggregation. <code>NOTICE.md</code>
+lists exactly what was taken, what was changed, and the third-party
+material.</p>
+<p>Licence: <strong>CC BY 4.0</strong>, as for flex_extract
+(<code>LICENSE</code>); <code>fortran/Makefile</code> is GPL-2.0-only
+(<code>LICENSES/GPL-2.0-only.txt</code>) because it is adapted from a
+flex_extract makefile under that licence.</p>
+<h2 id="install">Install</h2>
+<p>Modules first: <code>dcfe.sh</code> installs nothing if the
+environment already provides what it needs.</p>
+<pre><code>./dcfe.sh setup               # checks Python, ecCodes, numpy, CDS client; installs only what is missing; builds + tests calc_etadot
+./dcfe.sh setup --no-fortran  # same, without the Fortran step (then --pressure spectral is not available)
+./dcfe.sh selftest            # re-run just the calc_etadot check (compares fort.15 byte for byte)</code></pre>
+<p>Needs: Python 3 with <code>numpy</code>, the ecCodes Python binding
+(<code>eccodes</code>), <code>ecmwf-datastores-client</code>,
+<code>numcodecs</code> (<code>--source mixed</code>, <code>arco</code>)
+and <code>netCDF4</code> (<code>--source arco</code>). Anything the
+loaded modules do not provide is pip-installed into a <code>.venv</code>
+that still sees the module packages
+(<code>--system-site-packages</code>). A working
+<code>~/.cdsapirc</code> (<code>url:</code> and <code>key:</code> lines)
+is read for CDS access.</p>
+<p>The Fortran program <code>calc_etadot</code> is only used with
+<code>--pressure spectral</code> (and is built by <code>setup</code>).
+It needs gfortran, make and ecCodes with its Fortran interface
+(pkg-config <code>eccodes_f90</code>, or <code>ECCODES_DIR</code>). EMOS
+is <strong>not</strong> needed (<code>fortran/fft99_lite.f90</code>
+replaces it).</p>
+<p><strong>Modules per site</strong> are in
+<code>sites/&lt;site&gt;.sh</code> (<code>DCFE_SITE=csc|local</code>
+forces one). On <strong>CSC (Roihu)</strong>: <code>python-geo</code>
+and <code>eccodes</code> are always loaded; <code>gcc</code> only for
+<code>setup</code>, <code>build</code>, <code>selftest</code> and
+<code>--pressure spectral</code>. Setup and the default download have
+been run on Roihu; the spectral route is still being tested there. If
+linking ecCodes' Fortran interface needs more modules (e.g. openmpi,
+netcdf-fortran), add them to <code>site_modules_fortran</code> in
+<code>sites/csc.sh</code>.</p>
+<h2 id="use">Use</h2>
+<pre><code>A=&quot;--start 20230830 --end 20230902 --area 61 21 59 25 --grid 0.25 --levels 60 137 --source mixed --outdir /scratch/me/era5_run1&quot;
+
+./dcfe.sh plan     $A            # what would be requested (units, expected message counts)
+./dcfe.sh download $A            # loop until everything is downloaded; safe to stop (Ctrl-C) and restart
+./dcfe.sh process  $A --check    # what is still missing for each hour
+./dcfe.sh process  $A            # writes &lt;outdir&gt;/EA025YYMMDDHH</code></pre>
+<p>Run <code>download</code> in <code>tmux</code>/<code>screen</code> on
+a login node or laptop: CDS queues can take days and a Slurm job cannot
+cover them. The loop only sleeps and polls. <code>--once</code> does
+everything that can be done now (including the whole split ladder after
+a refusal) and exits (cron or a short job). Use the same
+<code>--outdir</code> for <code>download</code> and
+<code>process</code>: raw data is kept in
+<code>&lt;outdir&gt;/raw</code> (override with <code>--rawdir</code>),
+the hourly files go to <code>&lt;outdir&gt;</code>. On HPC point
+<code>--outdir</code> to scratch.</p>
+<h3 id="running-the-download-from-cron---once">Running the download from
+cron (<code>--once</code>)</h3>
+<p>Instead of a long-running loop, <code>download --once</code> does one
+pass and exits: it fetches the jobs that have finished, deletes them at
+CDS, submits new pending units (up to the per-queue limits) and prints a
+summary such as <code>{'done': 5, 'submitted': 2}</code>. Repeat it
+until everything is <code>done</code>. Use identical options every time.
+A lock on the manifest stops a second copy from starting while one is
+still working.</p>
+<pre><code># crontab -e   (every 30 minutes; use absolute paths, cron has no login environment)
+*/30 * * * * cd /home/me/dcFlexExtract &amp;&amp; ./dcfe.sh download --once --start 20230830 --end 20230902 --area 61 21 59 25 --grid 0.25 --levels 60 137 --source mixed --outdir /scratch/me/era5_run1 &gt;&gt; /scratch/me/era5_run1_cron.out 2&gt;&amp;1</code></pre>
+<ul>
+<li>The exit status is 0 even if some units failed; look for
+<code>FAILED</code> in <code>&lt;outdir&gt;/logs/</code> or run
+<code>./dcfe.sh download --once ...</code> by hand and read the summary
+line.</li>
+<li>A run can take a while when large files are fetched; cron will not
+start a second copy meanwhile (the manifest lock refuses it, and that
+attempt exits).</li>
+<li>Remove the cron line when the summary shows only <code>done</code>,
+then run <code>process</code>.</li>
+<li>Whether cron is allowed depends on the machine; on CSC login nodes
+use <code>tmux</code> and the normal loop mode instead. The
+<code>--once</code> mode is also suitable for a short Slurm job, but not
+for waiting out a CDS queue.</li>
+</ul>
+<h3 id="logs">Logs</h3>
+<p>Every <code>download</code>, <code>process</code> and
+<code>cleanup</code> run writes a log in
+<code>&lt;outdir&gt;/logs/</code>:</p>
+<ul>
+<li><code>YYYYmmdd-HHMMSS_&lt;command&gt;.log</code> – one file per run,
+with timestamps. It starts with two comment lines: the date, weekday and
+time, and the full command (<code># bash ./dcfe.sh download ...</code>,
+ready to copy). Then the exact command line used (as typed to
+<code>dcfe.sh</code>), working directory, host,
+Python/ecCodes/CDS-client versions and all arguments. Then: every
+request sent to CDS (full body) and its job id, job state changes,
+retries/splits/errors, every file saved (path, bytes, message count) and
+CDS job deleted; for <code>process</code> the raw files indexed, which
+raw files each hour was built from, the <code>calc_etadot</code>
+namelist, command and result, and every output file (path, bytes,
+message count). The console shows only the short INFO lines.</li>
+<li><code>commands.log</code> – one comment line per invocation
+(<code># date weekday time [command] bash ./dcfe.sh ...</code>),
+appended across runs.</li>
+</ul>
+<p><code>plan</code> writes nothing. The CDS key is never logged.</p>
+<h3 id="what-the-downloader-does">What the downloader does</h3>
+<ul>
+<li>One unit = a few days × one group (model levels, LNSP, surface,
+fluxes, static). Files are named after their content, so a restart
+re-uses finished files and re-attaches to jobs still queued at CDS (job
+ids are kept in <code>raw/&lt;domain&gt;/manifest.json</code>). A file
+is only accepted if its GRIB message count is right.</li>
+<li><strong>Always the largest request first.</strong> The whole period
+goes into one MARS request (single-level requests: one per calendar
+month the run touches, containing only the days of that month), all
+chosen levels, the whole area. Only if CDS refuses it is it split, in
+this order: days (halving, down to single days) → variables (one is
+dropped at a time until the request is accepted; the dropped variables
+of the same request are asked for together, and peeled the same way if
+that is refused too) → area (halving, three times, i.e. down to 1/8 of
+the domain) → model levels (halving) → hours → still smaller tiles. A
+refusal comes back immediately and costs no queue wait; only accepted
+requests wait. The largest accepted number of days per group is learned
+and reused. Day, variable, level and hour parts are plain GRIB and are
+simply concatenated by <code>process</code>. <strong>Tiles are
+not</strong>: they are sub-areas of the same fields and must be
+mosaicked to the full grid, which <code>process</code> cannot do yet; it
+stops with a clear message if it finds tiled data.
+<code>download --split-order days,variables,levels,hours</code> sets the
+order yourself: kinds you leave out are never used (leave out
+<code>area</code> and no file is ever a tile; a request that is still
+refused then fails with a clear message). Valid kinds:
+<code>days</code>, <code>variables</code>, <code>area</code>,
+<code>levels</code>, <code>hours</code>; default
+<code>days,variables,area,levels,hours</code>.</li>
+<li>Queues: MARS (<code>reanalysis-era5-complete</code>: model levels,
+LNSP) allows one running request per user, so
+<code>--inflight-mars</code> defaults to 2; single-level data is not
+MARS and runs <code>--inflight-sfc</code> (3) jobs in parallel. Each
+finished CDS job is deleted after a verified download.
+<code>./dcfe.sh cleanup</code> lists successful jobs still stored in
+your account, <code>cleanup --yes</code> deletes them.</li>
+</ul>
+<h3 id="your-own-data">Your own data</h3>
+<p>Put GRIB files anywhere under <code>--rawdir</code>;
+<code>process</code> indexes them by content (not by file name) and
+reports missing fields. Required per hour: T U V Q ETADOT CLWC CIWC on
+all chosen levels, spectral LNSP, the 9 surface fields (SD MSL TCC 10U
+10V 2T 2D Z LSM), 6 fluxes (LSP CP SSHF EWSS NSSS SSR, accumulated, from
+the 06/18 forecasts incl. the day before/after) and the 4 static fields
+(SDOR CVL CVH FSR).</p>
+<h3 id="adding-upper-levels-later">Adding upper levels later</h3>
+<p>Each run requests its levels as <strong>one</strong> model-level
+request (MARS waits are per request, so fewer, larger requests are
+faster; levels are never split). To add levels to data you already have,
+download only the new ones into the same raw directory, e.g. after
+<code>--levels 60 137</code>:
+<code>download ... --levels 1 59 --rawdir &lt;same&gt;</code> (with
+<code>--pressure spectral</code>/<code>sp</code> this also repeats the
+pressure request; with <code>lnsp</code> it carries gridded LNSP again,
+harmless). <code>process</code> finds data by content, so
+<code>process ... --levels 1 137</code> then uses both pieces. Write the
+result to a <strong>new</strong> <code>--outdir</code>: existing output
+files are skipped, not overwritten.</p>
+<p><strong>Use a separate <code>--outdir</code> for each area.</strong>
+The hourly file names do not say which area they hold.
+<code>process</code> therefore first checks every existing hourly file
+of the run and stops, writing and removing nothing, if one is on another
+grid. Raw data under <code>--rawdir</code> that is not on the grid of
+your <code>--area</code> and <code>--grid</code> is left out, with a
+warning. (Only the grid is checked, not <code>--levels</code>,
+<code>--source</code> or <code>--pressure</code>.)</p>
+<h2 id="output">Output</h2>
+<p><code>EA025YYMMDDHH</code> (prefix <code>EA</code> + grid×100) holds,
+per hour: U V ETADOT T SP Q on all levels, CLWC, CIWC, 6 fluxes
+(disaggregated to instantaneous rates), 9 surface fields, 4 static
+fields; mixed GRIB1/GRIB2 as delivered by CDS (FLEXPART v11 reads GRIB1,
+GRIB2 and mixed). Checked against an old flex_extract hourly file (566
+messages) with <code>--etadot-boundary top</code>: identical layout and
+surface fields; model-level fields differ by at most 2.5e-4 of a field's
+maximum (ETADOT near the surface), others far less.</p>
+<h3 id="precipitation-units-and-grib-editions-warning">Precipitation
+units and GRIB editions (warning)</h3>
+<p>The convective (CP) and large-scale (LSP) precipitation fields leave
+dcfe in the same unit (mm/h) and as GRIB1 messages, as in the files of
+the original flex_extract. FLEXPART treats the two fields differently
+when they are GRIB2: its GRIB2 reader divides CP (and snow depth) by
+1000 but not LSP (<code>conversion_factor</code> in
+<code>windfields_mod.f90</code>, still so in the FLEXPART master of
+November 2026). The GRIB1 reader uses 1 for both. We checked this by
+rewriting the CP messages of the same files as GRIB2 (values unchanged):
+FLEXPART then reads a maximum CP of 3.8e-4 instead of 3.8e-1 mm/h, while
+LSP is unchanged.</p>
+<p>dcfe's output is therefore correct for FLEXPART only because the flux
+fields are GRIB1. FLEXPART relies on the ECMWF data keeping the grib
+editions it has today (flux fields in GRIB1, model levels in GRIB2), and
+that is not something anyone can promise: ECMWF has been moving its
+products to GRIB2 for years. If you change the flux fields to GRIB2, or
+if a future version of this software or of the data source delivers them
+so, CP will be 1000 times too small in FLEXPART, which makes wet
+deposition and scavenging by convective rain far too weak, with no error
+message. Keep the flux messages GRIB1, or fix or ask about the factor in
+FLEXPART first (draft question in
+<code>docs/flexpart-cp-grib2-question.md</code>).</p>
+<h3 id="surface-pressure---pressure">Surface pressure
+(<code>--pressure</code>)</h3>
+<p>FLEXPART takes the pressure of every model level from the surface
+pressure SP (A and B coefficients), so SP matters. Three sources:</p>
+<table>
+<thead>
+<tr class="header">
+<th><code>--pressure</code></th>
+<th>SP comes from</th>
+<th>MARS requests</th>
+<th>Fortran</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>lnsp</code> (default)</td>
+<td>exp(LNSP) of ERA5 model level 1, on the same grid as the other
+fields</td>
+<td>none: LNSP goes in the model-level request</td>
+<td>not used</td>
+</tr>
+<tr class="even">
+<td><code>sp</code></td>
+<td>ECMWF's single-levels <code>surface_pressure</code></td>
+<td>none (single-levels queue, parallel)</td>
+<td>not used</td>
+</tr>
+<tr class="odd">
+<td><code>spectral</code></td>
+<td>spectral LNSP through <code>calc_etadot</code> (flex_extract's
+way)</td>
+<td>one more (spectral LNSP, separate request)</td>
+<td><code>calc_etadot</code></td>
+</tr>
+</tbody>
+</table>
+<p>They are not identical: on the 2023-08-30 14 UTC test box exp(gridded
+LNSP) differs from the spectral SP by 20 Pa rms (max 52 Pa) and ECMWF's
+SP by 29 Pa rms (max 102 Pa); the effect on model-level heights is under
+4 m (<code>lnsp</code>) or 8 m (<code>sp</code>) at level 60 and nil
+near the ground. With <code>lnsp</code> and <code>sp</code>
+<code>process</code> needs no Fortran build; ETADOT is converted by
+<code>dcfe/etadot.py</code> in all three. Use a new
+<code>--outdir</code> when you change source, and the same
+<code>--pressure</code> for <code>download</code> and
+<code>process</code>.</p>
+<p>With <code>lnsp</code> the model-level request also carries level 1,
+because LNSP lives there; the other variables come back on level 1 too
+(about 1/79 more data, ignored by <code>process</code>). CDS answers
+HTTP 500 to a level list that mixes a lone level with a range
+(<code>1/60/to/137</code>), so the levels are written out
+(<code>1/60/61/.../137</code>).</p>
+<h3 id="model-levels-from-arco-era5---source-mixed">Model levels from
+ARCO-ERA5 (<code>--source mixed</code>)</h3>
+<p><code>--source mars</code> (default) fetches everything from CDS. The
+model levels are the slow part (the MARS queue waits hours to days), so
+<code>--source mixed</code> takes them from <strong>ARCO-ERA5</strong>,
+Google's public copy of ERA5
+(<code>gs://gcp-public-data-arco-era5</code>, read over plain HTTPS: no
+account, no queue). Surface, flux and static fields still come from CDS
+(the single-levels queue, which is quick), so a run needs a CDS account
+either way. The model-level part of <code>download</code> becomes local
+work: for each hour it reads the global spectral T639 fields and
+evaluates them on your box.</p>
+<table>
+<thead>
+<tr class="header">
+<th>field</th>
+<th>from ARCO</th>
+<th>note</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>T, U, V</td>
+<td>spectral <code>t</code>, vorticity, divergence</td>
+<td>U, V through stream function and velocity potential; exact
+derivatives</td>
+</tr>
+<tr class="even">
+<td>LNSP, SP</td>
+<td>spectral <code>lnsp</code></td>
+<td>exp(LNSP) on the box (as <code>--pressure lnsp</code>);
+<code>--pressure</code> must stay <code>lnsp</code></td>
+</tr>
+<tr class="odd">
+<td>Q, CLWC, CIWC</td>
+<td>N320 reduced Gaussian grid</td>
+<td>bilinear interpolation to your grid</td>
+</tr>
+<tr class="even">
+<td>ETADOT</td>
+<td>not in ARCO: mass continuity</td>
+<td>from the divergence of <strong>all 137 levels</strong> and the
+surface-pressure gradient, no time derivative</td>
+</tr>
+</tbody>
+</table>
+<p>The result is written as one GRIB file per hour,
+<code>&lt;rawdir&gt;/&lt;domain&gt;/&lt;day&gt;/ARCO_ML_L060-137_hHH.grb</code>,
+in the same form as the MARS data, so <code>process</code> is unchanged.
+<code>download</code> is resumable per hour. Data volume read per hour
+is about 0.8 GB (every chunk is one level of one variable, 1.2-1.6 MB,
+global), CPU is a minute or so per hour on a large domain.</p>
+<p>What to know before using it:</p>
+<ul>
+<li><strong>The numbers differ somewhat from the MARS route, and the
+ARCO values are the exact ones.</strong> MARS does not hand over the
+spectral field exactly at your grid points; it smooths it a little (see
+<em>Exact or MARS gridding</em>). In one tested hour (2023) the effect
+was 0.01% in T, below 1% in U and V (near the ground up to 3%), about 8%
+(rms, levels 60-137) in ETADOT and 20 Pa rms in SP; in 96 hours of July
+2018 it was about 12% in ETADOT and 39 Pa in SP. Q, CLWC and CIWC are
+interpolated from the N320 grid, whatever <code>--gridding</code> is; in
+the 2018 hours their rms difference from the MARS route was 2%, 6% and
+7% of the field's variation. For the effect on FLEXPART results see
+<em>What FLEXPART makes of it</em>.</li>
+<li><strong>Dates.</strong> ARCO ends a few weeks before today (all
+three of its wind, moisture and surface-pressure stores are needed; the
+earliest end counts) and the final-ERA5 stores end months earlier; days
+after that are preliminary ERA5T. If a day of the run is missing,
+<code>download</code> stops before sending anything and tells you from
+which date to use <code>--source mars</code>. A run cannot mix the two
+sources.</li>
+<li><strong>ETADOT and levels.</strong> As with MARS data, the ground
+boundary needs levels that end at 137.</li>
+<li>Needs <code>numcodecs</code> (part of any zarr installation) and,
+for <code>--source arco</code>, <code>netCDF4</code>; <code>setup</code>
+installs what the modules lack. Data: Copernicus Climate Change Service
+(ERA5), via Google's ARCO-ERA5; see <code>NOTICE.md</code> for the
+licence and the citation.</li>
+<li>Use a new <code>--outdir</code> when you change
+<code>--source</code>.</li>
+</ul>
+<h3 id="everything-from-arco-era5---source-arco">Everything from
+ARCO-ERA5 (<code>--source arco</code>)</h3>
+<p><code>--source arco</code> takes the model levels as
+<code>mixed</code> does and also the surface, flux and static fields
+from ARCO-ERA5, so <strong>no CDS account and no request is
+needed</strong>. These fields are in the bucket as hourly global NetCDF
+files (one per variable and day, about 50 MB;
+<code>raw/date-variable-single_level</code>). For each day
+<code>download</code> fetches the files one task at a time (flux day: 6
+files, surface day: 9, static: 4 once), cuts the box, writes GRIB1
+messages in the form of the MARS route
+(<code>ARCO_SL_&lt;day&gt;.grb</code>,
+<code>ARCO_FLUX_&lt;day&gt;.grb</code>, <code>ARCO_STATIC.grb</code>)
+and deletes the NetCDF files, so <code>process</code> is unchanged. It
+reads about 0.75 GB per day before the model levels (0.8 GB per hour),
+and needs <code>netCDF4</code>.</p>
+<ul>
+<li>The fields are the CDS hourly ERA5 fields. Against the MARS route
+the NetCDF values are packed in 16 bit by CDS, so surface and flux
+fields differ by up to about 4·10⁻⁴ of the field maximum (raw
+precipitation accumulations by at most 0.0003 mm per hour as an absolute
+value); the flux accumulations are the hourly accumulations ending at
+the labelled hour, as in the MARS data. The flux disaggregation
+magnifies these small differences at some points: in the finished hourly
+files of 96 test hours, the precipitation rates differed from the MARS
+route by about 0.0001 mm/h rms, at most 0.008 mm/h (largest rate in the
+area about 5 mm/h).</li>
+<li>Fluxes need one day before and one after the run, as with CDS.
+<code>download</code> stops at once if the first or last file is not in
+the bucket yet (ARCO ends a few weeks before today).</li>
+<li><code>--pressure</code> must stay <code>lnsp</code>. Use a new
+<code>--outdir</code> when you change <code>--source</code>.</li>
+</ul>
+<h3 id="keeping-the-global-data---arco-cache">Keeping the global data
+(<code>--arco-cache</code>)</h3>
+<p>ARCO-ERA5 can only be read as global data: one chunk per variable,
+model level and hour, and one NetCDF file per single-level variable and
+day. Normally dcfe cuts your area from it and throws the rest away. With
+<code>download --arco-cache DIR</code> it also keeps what it downloaded,
+and reads from <code>DIR</code> whenever the data is there. A later run
+for <strong>another area</strong>, grid or <code>--gridding</code>, by
+you or a colleague using the same directory, then downloads only what is
+missing (more hours, or more levels).</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./dcfe.sh</span> download <span class="va">$A</span> <span class="at">--source</span> arco <span class="at">--arco-cache</span> /shared/era5-arco <span class="at">--outdir</span> /scratch/me/run1</span></code></pre></div>
+<ul>
+<li><strong>Size.</strong> With levels 60-137 plan for <strong>15-20 GB
+per day</strong> (about 500 GB per month, 6 TB per year): one tested
+hour took 0.61 GB, and the surface and flux files add about 0.75 GB per
+day. Nothing is ever deleted automatically. A run also needs the flux
+files of one day before and after its period.</li>
+<li><strong>Speed.</strong> The cache saves the download only.
+Evaluating the spectral fields on your area is done again in every run
+(on a small test area one hour took 31 s from the cache and 55 s with
+download; the surface files 0 s and 29 s).</li>
+<li><strong><code>--source arco</code> gains most.</strong> With
+<code>mixed</code> only the model levels are cached; the surface, flux
+and static fields are requested from CDS for your area, queue
+included.</li>
+<li><strong>Network.</strong> Still needed: dcfe reads the stores' small
+metadata files to see which dates exist.</li>
+<li><strong>Only final ERA5 is kept.</strong> Preliminary ERA5T (the
+latest months) may still be revised and is downloaded every time.</li>
+<li><strong>Already built hours are skipped</strong>, so rerunning in a
+finished <code>--outdir</code> adds nothing to the cache.</li>
+<li><strong>Sharing.</strong> Several runs can use one cache at the same
+time. For a group, give the directory the group and the setgid bit
+(<code>chgrp mygroup DIR; chmod g+rwxs DIR</code>) and run with
+<code>umask 002</code>. Someone who can only read it still benefits; the
+run warns once that it cannot add to it. Everyone who can write to the
+directory is trusted: the files are used as they are (only unreadable
+ones are downloaded again).</li>
+<li>The files lie under the same paths as in the bucket. Delete old ones
+whenever you need the space, but not while a run is using the
+cache.</li>
+</ul>
+<h3 id="exact-or-mars-gridding---gridding">Exact or MARS gridding
+(<code>--gridding</code>)</h3>
+<p>ERA5's model-level fields are spectral (T639). For a lat-lon grid
+MARS first synthesises the full field on a regular Gaussian grid (N360
+for 0.25 degrees, whose longitudes coincide with the lat-lon grid) and
+then interpolates <strong>linearly in latitude</strong> to your
+latitudes (the MARS defaults: <code>truncation=AUTO</code>,
+<code>intgrid=AUTO</code>, <code>interpolation=linear</code>). Linear
+interpolation between rows damps the shortest waves. T, U, V hardly
+notice, but ETADOT and divergence carry 3-38% of their variance at
+wavenumbers above 320, which is why MARS's 0.25 degree ETADOT differs by
+about 8-12% from the exact field.</p>
+<ul>
+<li><code>--gridding exact</code> (default): the spectral sums are
+evaluated exactly at your grid points. This is closest to the model's
+own field.</li>
+<li><code>--gridding mars</code>: repeats MARS's steps (Gaussian rows
+around your box, linear interpolation in latitude). U, V, T then agree
+with MARS-route data to numerical precision, and so does SP. ETADOT
+agrees to 1-1.4% (rms) in the raw model-level fields and 2% in the
+finished hourly files; what is left in the raw fields comes from
+calculating it from mass continuity. <strong>Use it only when you need
+consistency with data made by the MARS route, for instance to continue
+an older series. It is not better data, only comparable data.</strong>
+It costs a few more rows per run.</li>
+</ul>
+<p><strong>One gridding per directory.</strong> Existing files are
+skipped, never rebuilt, and neither their names nor their GRIB headers
+tell the gridding. dcfe therefore notes it in
+<code>arco_gridding.txt</code>, next to the ARCO model-level files
+(<code>&lt;rawdir&gt;/&lt;domain&gt;/</code>) and in the output
+directory. <code>download</code> and <code>process</code> stop if you
+ask for the other gridding; give <code>process</code> the same
+<code>--source</code> and <code>--gridding</code> as
+<code>download</code>. Files made before this record existed are
+accepted with a warning for <code>exact</code> and refused for
+<code>mars</code>; if you know that they were made with
+<code>--gridding mars</code>, write <code>mars</code> into that file
+yourself.</p>
+<h4 id="what-flexpart-makes-of-it">What FLEXPART makes of it</h4>
+<p>One test: a backward run with one release, about three days back in
+July 2018, input on 0.25 degrees with levels 1-137, output on 0.1
+degrees, the same FLEXPART settings for all runs, convection on. The
+numbers are differences of the source-receptor sensitivity (sum of
+absolute differences, in % of the total). Repeating a run with identical
+input does not give identical results, so the last column shows the
+noise.</p>
+<table>
+<thead>
+<tr class="header">
+<th>compared with the MARS route</th>
+<th><code>mixed</code>, exact</th>
+<th><code>mixed</code>, <code>--gridding mars</code></th>
+<th>same input run again</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>cell by cell (all output times and layers)</td>
+<td>12.5%</td>
+<td>1.7%</td>
+<td>1.8-2.1%</td>
+</tr>
+<tr class="even">
+<td>summed into 1 degree blocks</td>
+<td>5.4%</td>
+<td>0.6%</td>
+<td>0.9%</td>
+</tr>
+<tr class="odd">
+<td>lowest layer, summed over time</td>
+<td>9.8%</td>
+<td>1.1%</td>
+<td>1.4-1.7%</td>
+</tr>
+<tr class="even">
+<td>total sensitivity</td>
+<td>0.23%</td>
+<td>0.04%</td>
+<td>0.03-0.04%</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>With <code>--gridding mars</code>, <code>mixed</code> could not be
+told apart from the MARS route. The gridding explains the difference
+seen with <code>exact</code>; the remaining input differences (ETADOT,
+Q, cloud water and ice) showed no effect above the noise.</li>
+<li><code>arco</code> and <code>mixed</code>, both <code>exact</code>,
+also differed only at the noise level (1.9% cell by cell).
+<code>arco</code> with <code>--gridding mars</code> was not run.</li>
+<li>The test cannot say whether <code>exact</code> or MARS gridding
+gives results closer to reality.</li>
+<li>It is a single case, and the tracer had <strong>no
+deposition</strong>: what the differences in cloud, humidity and
+precipitation fields do to wet deposition has not been tested.</li>
+</ul>
+<h3 id="vertical-velocity-etadot-and-the-integration-boundary">Vertical
+velocity (ETADOT) and the integration boundary</h3>
+<p>ERA5 gives <code>eta_dot</code> on full levels; FLEXPART needs
+<code>eta_dot * dp/deta</code> on half levels, which
+<code>calc_etadot</code> obtains with a running sum over the levels.
+That sum needs a starting value. flex_extract starts at the top of the
+<strong>retrieved</strong> levels with 0, which is only right when level
+1 is included. For e.g. levels 60-137 the true value there is not zero
+(about 0.04 Pa/s in a test over southern Finland), and the error appears
+with alternating sign in every level and leaves a non-zero vertical
+velocity at the ground. dcFlexExtract therefore integrates upward from
+the ground, where the value is exactly zero, which is correct for any
+level range ending at the lowest level.</p>
+<ul>
+<li><code>--etadot-boundary ground</code> (default): the corrected
+ETADOT. The Fortran step still runs; before its ETADOT is replaced, our
+own implementation of its calculation must reproduce it (otherwise the
+run stops).</li>
+<li><code>--etadot-boundary top</code>: flex_extract's behaviour, for
+reproducing earlier output.</li>
+</ul>
+<p>Output files that already exist are skipped, so use a new
+<code>--outdir</code> when you switch the boundary. If the levels do not
+end at the lowest model level the ground boundary cannot be used and a
+warning is logged.</p>
+<h2 id="checklist-first-run-on-csc-roihu">Checklist: first run on CSC
+(Roihu)</h2>
+<p>Setup and the default (<code>lnsp</code>) download have been run on
+Roihu and work; the spectral route and the later steps are still being
+tested. Go in this order; stop at the first failing step and note the
+exact message.</p>
+<ol type="1">
+<li><strong>Get the code</strong> and enter it:
+<code>git clone https://github.com/pclusius/dcFlexExtract &amp;&amp; cd dcFlexExtract</code>.</li>
+<li><strong>CDS key:</strong> <code>~/.cdsapirc</code> has the
+<code>url:</code> and <code>key:</code> lines
+(<code>chmod 600</code>).</li>
+<li><strong>Environment:</strong> <code>./dcfe.sh setup</code>. Check in
+the printed list that <code>eccodes</code>, <code>numpy</code> and
+<code>ecmwf.datastores</code> are <em>found</em>. If one is
+<code>NOT found</code>, only that package is pip-installed into
+<code>.venv</code>; note which one it was. Then
+<code>calc_etadot works</code> must appear. If the Fortran link fails,
+read the error: add the module it asks for (e.g. openmpi,
+netcdf-fortran) to <code>site_modules_fortran</code> in
+<code>sites/csc.sh</code>. Without Fortran use
+<code>setup --no-fortran</code>.</li>
+<li><strong>Plan, no network:</strong>
+<code>./dcfe.sh plan --start 20230830 --end 20230830 --area 61 21 59 25 --levels 60 137</code>
+prints 4 units, one of them <code>ML_all-LNSP_L060-137</code> (the only
+MARS request).</li>
+<li><strong>Small download</strong> in <code>tmux</code> on a login
+node, outdir on scratch:
+<code>./dcfe.sh download --start 20230830 --end 20230830 --area 61 21 59 25 --levels 60 137 --outdir /scratch/&lt;project&gt;/dcfe_test</code>.
+The model-level request waits in the MARS queue (hours). Interrupt with
+Ctrl-C and run the same command again to check that it re-attaches. Look
+at <code>&lt;outdir&gt;/logs/</code>.</li>
+<li><strong>Process the default route</strong> (no Fortran): same
+options plus <code>process</code>. Expect 24 files
+<code>EA02523083000</code>..<code>23</code> with 566 messages each
+(<code>grib_count</code>), and a log that says
+<code>ETADOT boundary: ground  pressure: lnsp</code>.</li>
+<li><strong>Other routes:</strong> <code>--pressure sp</code> (needs its
+own single-levels download) and <code>--pressure spectral</code> (needs
+the spectral LNSP download and <code>calc_etadot</code>; note the
+seconds per hour from the log, and the grid size).</li>
+<li><strong>Cron, optional:</strong> <code>download --once</code> from
+cron on a login node, if the site allows it (see above).</li>
+<li><strong>Report back:</strong> versions printed by
+<code>setup</code>, module list (<code>module list</code>), timings,
+anything that needed changing in <code>sites/csc.sh</code>.</li>
+</ol>
+<h2 id="layout">Layout</h2>
+<pre><code>dcfe/         config, request builder, downloader (+manifest), GRIB index, flux disaggregation, process
+fortran/      calc_etadot sources, Makefile, selftest/ (installation test data)
+sites/        csc.sh, local.sh (module loads)
+NOTICE.md     origin, authors, modifications, third-party material; LICENSE, LICENSES/ the licence texts
+docs/         baseline.md (what the old flex_extract requests and produces), the question to FLEXPART on GRIB2 precipitation
+dcfe.sh       launcher</code></pre>
+</body>
+</html>
