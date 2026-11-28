@@ -65,8 +65,9 @@ flowchart TD
 ### Where ETADOT comes from
 
 ARCO-ERA5 does not hold the model's vertical velocity, so `mixed` and `arco` compute it from the mass continuity equation
-with the divergence of **all 137 levels**. It agrees within 1 % (rms) with the model's own spectral ETADOT. MARS delivers the
-same spectral field, but smooths it on its way to a 0.25° grid, which is why the two routes differ by about 8 % in ETADOT.
+with the divergence of **all 137 levels**. It agrees within about 1 % (rms) with the model's own spectral ETADOT (1.4 % in a
+longer test). MARS delivers the same spectral field, but smooths it on its way to a 0.25° grid, which is why the two routes
+differ by about 8-12 % in ETADOT.
 
 ```mermaid
 flowchart LR
@@ -76,8 +77,8 @@ flowchart LR
   subgraph MARSR["mars"]
     S["ETADOT as spectral T639<br/>(archived by the model)"] --> N["Gaussian grid N360,<br/>then linear in latitude"] --> E2["ETADOT, slightly smoothed"]
   end
-  E1 -. "within 1 % of the spectral field" .- S
-  E1 -. "about 8 % from" .- E2
+  E1 -. "about 1 % from the spectral field" .- S
+  E1 -. "about 8-12 % from" .- E2
 ```
 
 Details and checks: [*Exact or MARS gridding*](#exact-or-mars-gridding---gridding).
@@ -101,7 +102,7 @@ Details and checks: [*Exact or MARS gridding*](#exact-or-mars-gridding---griddin
 | `--levels FIRST LAST` | model levels, default `60 137` (137 is the lowest level, at the surface). All levels of a run go into one request |
 | `--source` | `mars` (default, everything from CDS/MARS), `mixed` (model levels from ARCO-ERA5, no queue, the rest from CDS) or `arco` (everything from ARCO-ERA5, no CDS account); see *Model levels from ARCO-ERA5* below |
 | `--arco-cache DIR` | for `download` with `--source mixed` or `arco`: keep the global ARCO data in DIR and reuse it for any area (`plan` and `process` ignore it); see *Keeping the global data* below |
-| `--gridding` | with `--source mixed` or `arco`: `exact` (default) or `mars`, how the spectral fields are put on the grid; see *Exact or MARS gridding* below |
+| `--gridding` | with `--source mixed` or `arco`: `exact` (default) or `mars`, how the spectral fields are put on the grid; one gridding per directory; see *Exact or MARS gridding* below |
 | `--pressure` | surface pressure source: `lnsp` (default), `sp`, `spectral`; see *Surface pressure* below |
 | `--outdir DIR` | where everything of the run goes (default `out`): hourly files, raw data in `DIR/raw`, logs in `DIR/logs` |
 | `--rawdir DIR` | raw GRIB files (default `<outdir>/raw`); `process` searches it recursively |
@@ -336,10 +337,11 @@ as the MARS data, so `process` is unchanged. `download` is resumable per hour. D
 What to know before using it:
 
 * **The numbers differ somewhat from the MARS route, and the ARCO values are the exact ones.** MARS does not hand over the
-  spectral field exactly at your grid points; it smooths it a little (see *Exact or MARS gridding*). The effect is
-  0.01% in T, below 1% in U and V (near the ground up to 3%), about 8% (rms, levels 60-137) in ETADOT and 20 Pa rms in SP.
-  Q, CLWC and CIWC are interpolated from the N320 grid. The ETADOT computed here from the continuity equation is within 1%
-  of the model's own spectral ETADOT. FLEXPART has not been run on either route.
+  spectral field exactly at your grid points; it smooths it a little (see *Exact or MARS gridding*). In one tested hour
+  (2023) the effect was 0.01% in T, below 1% in U and V (near the ground up to 3%), about 8% (rms, levels 60-137) in
+  ETADOT and 20 Pa rms in SP; in 96 hours of July 2018 it was about 12% in ETADOT and 39 Pa in SP. Q, CLWC and CIWC are
+  interpolated from the N320 grid, whatever `--gridding` is; in the 2018 hours their rms difference from the MARS route
+  was 2%, 6% and 7% of the field's variation. For the effect on FLEXPART results see *What FLEXPART makes of it*.
 * **Dates.** ARCO ends a few weeks before today (all three of its wind, moisture and surface-pressure stores are needed;
   the earliest end counts) and the final-ERA5 stores end months earlier; days after that are preliminary ERA5T. If a day
   of the run is missing, `download` stops before sending anything and tells you from which date to use `--source mars`.
@@ -359,8 +361,11 @@ time (flux day: 6 files, surface day: 9, static: 4 once), cuts the box, writes G
 It reads about 0.75 GB per day before the model levels (0.8 GB per hour), and needs `netCDF4`.
 
 * The fields are the CDS hourly ERA5 fields. Against the MARS route the NetCDF values are packed in 16 bit by CDS, so
-  surface and flux fields differ by up to about 4·10⁻⁴ of the field maximum (precipitation by 0.0003 mm per hour as an
-  absolute value); the flux accumulations are the hourly accumulations ending at the labelled hour, as in the MARS data.
+  surface and flux fields differ by up to about 4·10⁻⁴ of the field maximum (raw precipitation accumulations by at most
+  0.0003 mm per hour as an absolute value); the flux accumulations are the hourly accumulations ending at the labelled
+  hour, as in the MARS data. The flux disaggregation magnifies these small differences at some points: in the finished
+  hourly files of 96 test hours, the precipitation rates differed from the MARS route by about 0.0001 mm/h rms, at most
+  0.008 mm/h (largest rate in the area about 5 mm/h).
 * Fluxes need one day before and one after the run, as with CDS. `download` stops at once if the first or last file is
   not in the bucket yet (ARCO ends a few weeks before today).
 * `--pressure` must stay `lnsp`. Use a new `--outdir` when you change `--source`.
@@ -400,14 +405,45 @@ ERA5's model-level fields are spectral (T639). For a lat-lon grid MARS first syn
 Gaussian grid (N360 for 0.25 degrees, whose longitudes coincide with the lat-lon grid) and then interpolates **linearly
 in latitude** to your latitudes (the MARS defaults: `truncation=AUTO`, `intgrid=AUTO`, `interpolation=linear`). Linear
 interpolation between rows damps the shortest waves. T, U, V hardly notice, but ETADOT and divergence carry 3-38% of
-their variance at wavenumbers above 320, which is why MARS's 0.25 degree ETADOT differs by about 8% from the exact field.
+their variance at wavenumbers above 320, which is why MARS's 0.25 degree ETADOT differs by about 8-12% from the exact
+field.
 
 * `--gridding exact` (default): the spectral sums are evaluated exactly at your grid points. This is closest to the
   model's own field.
 * `--gridding mars`: repeats MARS's steps (Gaussian rows around your box, linear interpolation in latitude). U, V, T
-  then agree with MARS-route data to numerical precision and ETADOT to about 1% (the difference to the model's own ETADOT
-  of the continuity calculation). **Use it only when you need consistency with data made by the MARS route, for instance
-  to continue an older series. It is not better data, only comparable data.** It costs a few more rows per run.
+  then agree with MARS-route data to numerical precision, and so does SP. ETADOT agrees to 1-1.4% (rms) in the raw
+  model-level fields and 2% in the finished hourly files; what is left in the raw fields comes from calculating it from
+  mass continuity. **Use it only when you need consistency with data made by the MARS route, for instance to continue an
+  older series. It is not better data, only comparable data.** It costs a few more rows per run.
+
+**One gridding per directory.** Existing files are skipped, never rebuilt, and neither their names nor their GRIB headers
+tell the gridding. dcfe therefore notes it in `arco_gridding.txt`, next to the ARCO model-level files
+(`<rawdir>/<domain>/`) and in the output directory. `download` and `process` stop if you ask for the other gridding;
+give `process` the same `--source` and `--gridding` as `download`. Files made before this record existed are accepted
+with a warning for `exact` and refused for `mars`; if you know that they were made with `--gridding mars`, write
+`mars` into that file yourself.
+
+#### What FLEXPART makes of it
+
+One test: a backward run with one release, about three days back in July 2018, input on 0.25 degrees with levels 1-137,
+output on 0.1 degrees, the same FLEXPART settings for all runs, convection on. The numbers are differences of the
+source-receptor sensitivity (sum of absolute differences, in % of the total). Repeating a run with identical input does
+not give identical results, so the last column shows the noise.
+
+| compared with the MARS route | `mixed`, exact | `mixed`, `--gridding mars` | same input run again |
+|---|---|---|---|
+| cell by cell (all output times and layers) | 12.5% | 1.7% | 1.8-2.1% |
+| summed into 1 degree blocks | 5.4% | 0.6% | 0.9% |
+| lowest layer, summed over time | 9.8% | 1.1% | 1.4-1.7% |
+| total sensitivity | 0.23% | 0.04% | 0.03-0.04% |
+
+* With `--gridding mars`, `mixed` could not be told apart from the MARS route. The gridding explains the difference seen
+  with `exact`; the remaining input differences (ETADOT, Q, cloud water and ice) showed no effect above the noise.
+* `arco` and `mixed`, both `exact`, also differed only at the noise level (1.9% cell by cell). `arco` with
+  `--gridding mars` was not run.
+* The test cannot say whether `exact` or MARS gridding gives results closer to reality.
+* It is a single case, and the tracer had **no deposition**: what the differences in cloud, humidity and precipitation
+  fields do to wet deposition has not been tested.
 
 ### Vertical velocity (ETADOT) and the integration boundary
 

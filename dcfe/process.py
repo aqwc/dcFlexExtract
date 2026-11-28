@@ -29,7 +29,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import era5, etadot, gribio
+from . import era5, etadot, gribio, gridrecord
 from .config import Config
 from .rawindex import RawIndex
 
@@ -276,6 +276,8 @@ def remove_raw(ix: RawIndex, cfg: Config) -> list[Path]:
     if dom.is_dir() and not any(dom.rglob("*.grb")) and (dom / "manifest.json").exists():
         (dom / "manifest.json").unlink()
         LOG.info("removed %s (no raw files left; a new download starts afresh)", dom / "manifest.json")
+    if dom.is_dir() and not any(dom.rglob("*.grb")):
+        gridrecord.forget(dom)
     for d in sorted((q for q in root.rglob("*") if q.is_dir()), key=lambda q: len(q.parts), reverse=True):
         if not any(d.iterdir()):
             d.rmdir()
