@@ -104,7 +104,7 @@ _HELP = (
     ("DOWNLOAD OPTIONS", None, [
         ("--arco-cache DIR", "with --source mixed or arco: keep a copy of the GLOBAL ARCO-ERA5 data in DIR and read "
          "from it when it is there, so later runs for another area, grid or --gridding (yours or a colleague's) do "
-         "not download it again. Large: plan for 15-20 GB per day with levels 60-137. Only final ERA5 is kept, not "
+         "not download it again. One zip per hour for the model levels. Large: plan for 15-20 GB per day with levels 60-137. Only final ERA5 is kept, not "
          "preliminary ERA5T. Nothing is deleted automatically. With mixed, the CDS fields are not cached. plan and process accept the option and ignore it, so you can use "
          "the same options for all three."),
         ("--once", "do one step (collect finished jobs, submit new ones) and exit, for cron or short jobs. "

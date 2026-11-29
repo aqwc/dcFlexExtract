@@ -384,6 +384,11 @@ is missing (more hours, or more levels).
 ./dcfe.sh download $A --source arco --arco-cache /shared/era5-arco --outdir /scratch/me/run1
 ```
 
+* **Files.** All model-level data of one hour is kept in one zip file, `DIR/co/packs/YYYY/MM/DD/HH.zip`, to stay
+  within the file-number quotas of cluster file systems: 24 files per day, plus about 20 NetCDF files per day with
+  `--source arco`. A run that needs more levels rewrites the pack with the old and new data. The pack is written when
+  its hour is finished, also after an error or Ctrl-C; if the job is killed outright (such as at a batch time limit),
+  the new data of that hour is lost and a hidden `.tmp` file may stay behind.
 * **Size.** With levels 60-137 plan for **15-20 GB per day** (about 500 GB per month, 6 TB per year): one tested hour
   took 0.61 GB, and the surface and flux files add about 0.75 GB per day. Nothing is ever deleted automatically.
   A run also needs the flux files of one day before and after its period.
@@ -394,11 +399,14 @@ is missing (more hours, or more levels).
 * **Network.** Still needed: dcfe reads the stores' small metadata files to see which dates exist.
 * **Only final ERA5 is kept.** Preliminary ERA5T (the latest months) may still be revised and is downloaded every time.
 * **Already built hours are skipped**, so rerunning in a finished `--outdir` adds nothing to the cache.
-* **Sharing.** Several runs can use one cache at the same time. For a group, give the directory the group and the setgid
+* **Sharing.** Several runs can use one cache at the same time. If two of them add to the same hour at the same moment,
+  some of that data may not be kept; it is simply downloaded again when needed. For a group, give the directory the group and the setgid
   bit (`chgrp mygroup DIR; chmod g+rwxs DIR`) and run with `umask 002`. Someone who can only read it still benefits;
   the run warns once that it cannot add to it. Everyone who can write to the directory is trusted: the files are used
   as they are (only unreadable ones are downloaded again).
-* The files lie under the same paths as in the bucket. Delete old ones whenever you need the space, but not while a run
+* Caches made by earlier versions kept every chunk as its own file. These are no longer read: you can delete the
+  directories `DIR/co/*.zarr-v2` (keep `DIR/co/raw`, which is still used).
+* Delete old files whenever you need the space, but not while a run
   is using the cache.
 
 ### Exact or MARS gridding (`--gridding`)
