@@ -231,6 +231,7 @@
   <script type="module">
   import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";
   for (const pre of document.querySelectorAll("pre.mermaid")) pre.textContent = pre.textContent;
+  mermaid.initialize({ startOnLoad: false, flowchart: { subGraphTitleMargin: { top: 4, bottom: 36 } } });
   mermaid.run();
   </script>
 </head>
@@ -913,6 +914,15 @@ missing (more hours, or more levels).</p>
 <div class="sourceCode" id="cb8"><pre
 class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./dcfe.sh</span> download <span class="va">$A</span> <span class="at">--source</span> arco <span class="at">--arco-cache</span> /shared/era5-arco <span class="at">--outdir</span> /scratch/me/run1</span></code></pre></div>
 <ul>
+<li><strong>Files.</strong> All model-level data of one hour is kept in
+one zip file, <code>DIR/co/packs/YYYY/MM/DD/HH.zip</code>, to stay
+within the file-number quotas of cluster file systems: 24 files per day,
+plus about 20 NetCDF files per day with <code>--source arco</code>. A
+run that needs more levels rewrites the pack with the old and new data.
+The pack is written when its hour is finished, also after an error or
+Ctrl-C; if the job is killed outright (such as at a batch time limit),
+the new data of that hour is lost and a hidden <code>.tmp</code> file
+may stay behind.</li>
 <li><strong>Size.</strong> With levels 60-137 plan for <strong>15-20 GB
 per day</strong> (about 500 GB per month, 6 TB per year): one tested
 hour took 0.61 GB, and the surface and flux files add about 0.75 GB per
@@ -933,15 +943,20 @@ latest months) may still be revised and is downloaded every time.</li>
 <li><strong>Already built hours are skipped</strong>, so rerunning in a
 finished <code>--outdir</code> adds nothing to the cache.</li>
 <li><strong>Sharing.</strong> Several runs can use one cache at the same
-time. For a group, give the directory the group and the setgid bit
+time. If two of them add to the same hour at the same moment, some of
+that data may not be kept; it is simply downloaded again when needed.
+For a group, give the directory the group and the setgid bit
 (<code>chgrp mygroup DIR; chmod g+rwxs DIR</code>) and run with
 <code>umask 002</code>. Someone who can only read it still benefits; the
 run warns once that it cannot add to it. Everyone who can write to the
 directory is trusted: the files are used as they are (only unreadable
 ones are downloaded again).</li>
-<li>The files lie under the same paths as in the bucket. Delete old ones
-whenever you need the space, but not while a run is using the
-cache.</li>
+<li>Caches made by earlier versions kept every chunk as its own file.
+These are no longer read: you can delete the directories
+<code>DIR/co/*.zarr-v2</code> (keep <code>DIR/co/raw</code>, which is
+still used).</li>
+<li>Delete old files whenever you need the space, but not while a run is
+using the cache.</li>
 </ul>
 <h3 id="exact-or-mars-gridding---gridding">Exact or MARS gridding
 (<code>--gridding</code>)</h3>

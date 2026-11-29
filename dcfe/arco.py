@@ -26,7 +26,7 @@ import os
 import time
 import urllib.error
 import urllib.request
-from concurrent.futures import Future, ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor, wait
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Callable
@@ -34,7 +34,7 @@ from typing import Callable
 import numpy as np
 
 from . import era5, gridrecord, spectral
-from .arcocache import ObjectCache
+from .arcocache import ObjectCache, pack_path
 from .config import Config
 
 LOG = logging.getLogger("dcfe")
@@ -119,23 +119,23 @@ class Store:
     def chunk(self, store: str, var: str, *idx: int) -> np.ndarray:
         meta = self.json(f"{store}/{var}/.zarray")
         rel = f"{store}/{var}/" + ".".join(str(i) for i in idx)
-        keep = (self.cache is not None and var in CACHED_VARS
-                and (EPOCH + timedelta(hours=idx[0])).date() <= self.final_until())
+        T = EPOCH + timedelta(hours=idx[0])
+        keep = self.cache is not None and var in CACHED_VARS and T.date() <= self.final_until()
         if not keep:
             return self._decode(meta, self.get(rel))
-        key = f"co/{rel}"                                    # the path in the bucket
-        raw = self.cache.read(key)
+        pack = pack_path(T)
+        raw = self.cache.read(pack, rel)
         if raw is not None:
             try:
                 a = self._decode(meta, raw)
                 self.cache.used()
                 return a
             except Exception as e:                           # noqa: BLE001 - whatever the codec raises
-                LOG.warning("ARCO cache: %s is damaged (%s); downloading it again", self.cache.path(key), e)
-                self.cache.discard(key)
+                LOG.warning("ARCO cache: %s in %s is damaged (%s); downloading it again", rel, self.cache.path(pack), e)
+                self.cache.forget(pack, rel)
         raw = self.get(rel)
         a = self._decode(meta, raw)                          # keep only what can be read
-        self.cache.write(key, raw)
+        self.cache.write(pack, rel, raw)
         return a
 
     def submit(self, store: str, var: str, *idx: int) -> Future:
@@ -229,7 +229,7 @@ class HourBuilder:
             self._gg = (gg, *gg.plan(self.lat, self.lon))
         return self._gg
 
-    def _request(self, block, iw, im):
+    def _request(self, block, iw, im, requests: list[Future]):
         st, f = self.store, {}
         for k in block:
             f[("d", k)] = st.submit(WIND, "d", iw, k - 1, 0)
@@ -239,9 +239,21 @@ class HourBuilder:
                 f[("t", k)] = st.submit(WIND, "t", iw, k - 1, 0)
                 for v in ("q", "clwc", "ciwc"):
                     f[(v, k)] = st.submit(MOIST, v, im, k - 1, 0)
+        requests.extend(f.values())
         return f
 
     def build(self, T: datetime) -> Hour:
+        requests: list[Future] = []
+        try:
+            return self._build(T, requests)
+        finally:                       # also after an error or Ctrl-C: keep in the cache what was downloaded
+            if self.store.cache is not None:
+                for f in requests:
+                    f.cancel()
+                wait(requests)
+                self.store.cache.flush()
+
+    def _build(self, T: datetime, requests: list[Future]) -> Hour:
         st, cfg = self.store, self.cfg
         iw, im, isf = st.index(WIND, T), st.index(MOIST, T), st.index(SURF, T)
         lnsp_flat = st.chunk(SURF, "lnsp", isf, 0)
@@ -250,9 +262,9 @@ class HourBuilder:
         blocks = [list(range(a, min(a + BLOCK, self.nlev + 1))) for a in range(1, self.nlev + 1, BLOCK)]
         out = {n: {} for n in ("U", "V", "T", "Q", "CLWC", "CIWC")}
         D, UV = {}, {}
-        pending = self._request(blocks[0], iw, im)
+        pending = self._request(blocks[0], iw, im, requests)
         for i, block in enumerate(blocks):
-            nxt = self._request(blocks[i + 1], iw, im) if i + 1 < len(blocks) else None     # prefetch the next block
+            nxt = self._request(blocks[i + 1], iw, im, requests) if i + 1 < len(blocks) else None     # prefetch the next block
             got = {k: f.result() for k, f in pending.items()}
             for k, v in zip(block, spectral.scalar([got[("d", k)] for k in block], bs)):
                 D[k] = v
