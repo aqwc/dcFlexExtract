@@ -87,6 +87,12 @@ def check_range(cfg: Config, exists_fn: Callable[[str], bool] = exists) -> None:
 
 
 # ---------------------------------------------------------------------------------------------------- reading
+def _base_time(since: str) -> datetime:
+    """the reference time of NetCDF time units, such as '1900-01-01 00:00:00.0'. The fraction of a second is cut off:
+    before Python 3.11 fromisoformat accepts only 3 or 6 decimals"""
+    return datetime.fromisoformat(since.strip().replace("Z", "").split(".")[0])
+
+
 def read_box(path: Path, lat: np.ndarray, lon: np.ndarray) -> tuple[list[datetime], np.ndarray]:
     """(valid times, array[time, lat, lon]) of the first data variable of a NetCDF file at the box points. The
     file's own latitude/longitude axes are searched, the points must lie on them (0.25 degree files)."""
@@ -102,7 +108,7 @@ def read_box(path: Path, lat: np.ndarray, lon: np.ndarray) -> tuple[list[datetim
             raise ValueError(f"{path.name}: the grid points of the run are not on the 0.25 degree grid of the file")
         tv = ds.variables["valid_time"] if "valid_time" in ds.variables else ds.variables["time"]
         unit, since = tv.units.split(" since ")
-        base = datetime.fromisoformat(since.strip().replace("Z", ""))
+        base = _base_time(since)
         sec = {"hours": 3600, "seconds": 1, "minutes": 60, "days": 86400}[unit.strip()]
         times = [base + timedelta(seconds=int(x) * sec) for x in np.array(tv[:])]
         r0, r1 = rows.min(), rows.max() + 1
