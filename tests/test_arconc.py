@@ -96,3 +96,8 @@ def test_points_off_the_file_grid_are_refused(tmp_path):
 def test_missing_day_stops_the_run(tmp_path):
     with pytest.raises(arconc.ArcoRawUnavailable, match="01-09-2023"):
         arconc.check_range(cfg(tmp_path), exists_fn=lambda u: "/09/01/" not in u)
+
+
+@pytest.mark.parametrize("since", ["1900-01-01", "1900-01-01 00:00:00", "1900-01-01 00:00:00.0", "1900-01-01T00:00:00Z"])
+def test_time_units_are_read_by_every_python(since):
+    assert arconc._base_time(since) == datetime(1900, 1, 1)
