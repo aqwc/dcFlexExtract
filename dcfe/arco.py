@@ -53,7 +53,11 @@ class ArcoError(RuntimeError):
 
 
 class ArcoMissing(ArcoError):
-    """the object does not exist in the bucket (HTTP 404)"""
+    """the object does not exist in the bucket (HTTP 404): a hole in ARCO-ERA5, not a network fault"""
+
+    def __init__(self, url: str):
+        super().__init__(url)
+        self.url = url
 
 
 class ArcoUnavailable(ArcoError):
@@ -342,15 +346,19 @@ class ArcoDownloader:
     """Builds the hourly raw GRIB files of the run, one file per hour, resumable: a finished file is never redone,
     unfinished work is written as .part and renamed."""
 
-    def __init__(self, cfg: Config, store: Store | None = None, log: Callable[[str], None] = LOG.info):
+    def __init__(self, cfg: Config, store: Store | None = None, log: Callable[[str], None] = LOG.info,
+                 skip_missing: bool = False, on_skip: Callable[[], None] | None = None):
         self.cfg, self.log = cfg, log
         self.store = store or Store()
+        # --skip-missing: days with an object missing in the bucket -> the first missing URL; left out of this run
+        self.skip_missing, self.on_skip = skip_missing, on_skip
+        self.skipped: dict[date, str] = {}
         self._builder: HourBuilder | None = None
         from .process import hours
         self.hours = hours(cfg)
 
     def pending(self) -> list[datetime]:
-        return [T for T in self.hours if not hour_path(self.cfg, T).exists()]
+        return [T for T in self.hours if T.date() not in self.skipped and not hour_path(self.cfg, T).exists()]
 
     def summary(self) -> dict[str, int]:
         n = len(self.pending())
@@ -368,7 +376,17 @@ class ArcoDownloader:
         if self._builder is None:
             self._builder = HourBuilder(self.cfg, self.store)
         b = self._builder
-        h = b.build(T)
+        try:
+            h = b.build(T)
+        except ArcoMissing as e:
+            if not self.skip_missing:
+                raise
+            self.skipped[T.date()] = e.url
+            LOG.warning("ARCO-ERA5 has no %s (needed for %s UTC): day %s skipped, to be taken from MARS",
+                        e.url, f"{T:%Y-%m-%d %H}", f"{T:%Y-%m-%d}")
+            if self.on_skip:
+                self.on_skip()
+            return True
         path = hour_path(self.cfg, T)
         path.parent.mkdir(parents=True, exist_ok=True)
         if not gridrecord.arco_files(path.parent.parent):       # the first file here: record how all of them are made

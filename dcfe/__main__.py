@@ -109,6 +109,11 @@ _HELP = (
          "the same options for all three."),
         ("--once", "do one step (collect finished jobs, submit new ones) and exit, for cron or short jobs. "
          "Without it: loop until everything is done."),
+        ("--skip-missing", "with --source mixed or arco: ARCO-ERA5 has holes (an object missing for a few hours, "
+         "HTTP 404). Without this option the download stops there. With it, such a day is left out and the download "
+         "goes on; at the end the days are listed (in red), <outdir>/arco_missing.txt says what is missing and "
+         "<outdir>/get_missing_from_mars.sh downloads those days with --source mars into the same raw directory. "
+         "Then run process as before. A later download tries the days again."),
         ("--poll SECONDS", "wait when nothing changed, and the shortest time between two status checks of the same "
          "queued CDS job (default 60). A refused request is split and its parts submitted at once, without waiting, "
          "so a short --poll is not needed to speed that up."),
@@ -196,6 +201,10 @@ def build_parser():
     _outdir_arg(d, "raw data goes to <outdir>/raw unless --rawdir is given")
     d.add_argument("--rawdir", default=None, help="where raw GRIB files are stored (default: <outdir>/raw)")
     d.add_argument("--once", action="store_true", help="advance state once and exit (cron / short jobs)")
+    d.add_argument("--skip-missing", action="store_true",
+                   help="with --source mixed or arco: leave out days whose data is missing in ARCO-ERA5 and go on; "
+                        "they are listed in <outdir>/arco_missing.txt, and <outdir>/get_missing_from_mars.sh gets "
+                        "them with --source mars")
     d.add_argument("--poll", type=float, default=60,
                    help="seconds to wait when nothing changed, and the shortest time between two status checks of a "
                         "queued CDS job (default 60). Refusals are split and retried at once, not after this wait")
@@ -342,8 +351,9 @@ def cmd_cleanup(a):
     return 0
 
 
-def _arco_sources(cfg):
-    """(model-level downloader, NetCDF downloader or None, one-step function) for --source mixed/arco, else Nones."""
+def _arco_sources(cfg, skip_missing=False):
+    """(model-level downloader, NetCDF downloader or None, one-step function) for --source mixed/arco, else Nones.
+    With skip_missing, a day whose data is missing in ARCO-ERA5 is left out and noted (arcogaps.py) at once."""
     if cfg.source == "mars":
         return None, None, None
     if cfg.source == "arco":
@@ -369,7 +379,8 @@ def _arco_sources(cfg):
         except OSError as e:
             raise SystemExit(f"dcfe: --arco-cache {cfg.arco_cache}: {e}")
         cache = ObjectCache(cfg.arco_cache)
-    ml = arco.ArcoDownloader(cfg, store=arco.Store(cache=cache))
+    ml = arco.ArcoDownloader(cfg, store=arco.Store(cache=cache), skip_missing=skip_missing,
+                             on_skip=lambda: _note_gaps(cfg, ml, nc))
     stable = arco.check_range(cfg, ml.store)               # stops here, before anything is sent, if a day is missing
     if cfg.end > stable:
         LOG.warning("%s onwards the ARCO-ERA5 data is preliminary (ERA5T) and may still be revised by ECMWF",
@@ -386,22 +397,56 @@ def _arco_sources(cfg):
             arconc.check_range(cfg)
         except arconc.ArcoRawUnavailable as e:
             raise SystemExit(f"dcfe: {e}")
-        nc = arconc.NcDownloader(cfg, cache=cache, final_until=stable)
+        nc = arconc.NcDownloader(cfg, cache=cache, final_until=stable, skip_missing=skip_missing,
+                                 on_skip=lambda: _note_gaps(cfg, ml, nc))
     LOG.info("model levels from ARCO-ERA5: %s%s", ml.summary(), f"; surface, flux, static: {nc.summary()}" if nc else "")
     return ml, nc, (lambda: bool((nc and nc.step()) or ml.step()))
 
 
+def _note_gaps(cfg, ml, nc):
+    """write <outdir>/arco_missing.txt and the MARS script for what was skipped so far; None if nothing was"""
+    from . import arcogaps
+    days = arcogaps.missing_days(cfg, ml.skipped, nc.skipped if nc else {})
+    return (days, *arcogaps.write(cfg, days)) if days else None
+
+
+def _end_of_arco(cfg, ml, nc) -> bool:
+    """after a download with ARCO data: report skipped days (red), or forget an old note; True if a day was skipped"""
+    from . import arcogaps
+    if ml is None:
+        return False
+    gaps = _note_gaps(cfg, ml, nc)
+    if gaps:
+        arcogaps.report(*gaps)
+    elif not (ml.pending() or (nc and nc.pending())):
+        arcogaps.forget(cfg)
+    return bool(gaps)
+
+
 def cmd_download(a):
+    from . import arco, arconc
+    try:
+        return _download(a)
+    except (arco.ArcoMissing, arconc.NcMissing) as e:     # a hole in the bucket: say what to do, no traceback
+        LOG.debug("missing object", exc_info=True)
+        LOG.error("ARCO-ERA5 has no %s (HTTP 404: missing in Google's bucket, not a network fault). Run again with "
+                  "--skip-missing to leave such days out and get a script that fetches them with --source mars.",
+                  e.url, extra={"red": True})
+        return 1
+
+
+def _download(a):
     from .client import DatastoresClient
     from .download import Downloader
     cfg = _cfg(a)
     LOG.info("raw data: %s", cfg.rawdir)
-    ml, nc, step = _arco_sources(cfg)
+    ml, nc, step = _arco_sources(cfg, a.skip_missing)
     if cfg.source == "arco":                                # no CDS account, no queue: all local work
         while step():
             pass
         LOG.info("%s", {**ml.summary(), **nc.summary()})
-        return 0 if not (ml.pending() or nc.pending()) else 1
+        skipped = _end_of_arco(cfg, ml, nc)
+        return 0 if not (ml.pending() or nc.pending() or skipped) else 1
     dl = Downloader(cfg, DatastoresClient(),
                     max_inflight={era5.DATASET_MARS: a.inflight_mars, era5.DATASET_SFC: a.inflight_sfc},
                     poll_seconds=a.poll, spans=_spans(a.spans), log=LOG.info,
@@ -414,6 +459,7 @@ def cmd_download(a):
     else:
         ok = dl.run(idle=ml.step if ml else None)
     LOG.info("%s", {**dl.summary(), **(ml.summary() if ml else {})})
+    ok = not _end_of_arco(cfg, ml, nc) and ok
     return 0 if ok or a.once else 1
 
 

@@ -44,6 +44,18 @@ def command_line(argv: list[str]) -> str:
     return os.environ.get("DCFE_CMDLINE", "").strip() or "python -m dcfe " + shlex.join(argv)
 
 
+class _Console(logging.Formatter):
+    """the message only; records logged with extra={"red": True} in red when the console is a terminal"""
+
+    def __init__(self, stream):
+        super().__init__("%(message)s")
+        self.colour = hasattr(stream, "isatty") and stream.isatty() and os.environ.get("NO_COLOR") is None
+
+    def format(self, record):
+        text = super().format(record)
+        return f"\033[1;31m{text}\033[0m" if self.colour and getattr(record, "red", False) else text
+
+
 def setup(outdir, cmd: str, argv: list[str], args: dict | None = None) -> Path:
     """Start logging for this run; returns the path of the log file."""
     logdir = Path(outdir) / "logs"
@@ -65,7 +77,7 @@ def setup(outdir, cmd: str, argv: list[str], args: dict | None = None) -> Path:
     fh.setFormatter(logging.Formatter("%(asctime)s %(levelname)-7s %(message)s", "%Y-%m-%d %H:%M:%S"))
     ch = logging.StreamHandler(sys.stdout)
     ch.setLevel(logging.INFO)
-    ch.setFormatter(logging.Formatter("%(message)s"))
+    ch.setFormatter(_Console(sys.stdout))
     LOG.addHandler(fh)
     LOG.addHandler(ch)
 
