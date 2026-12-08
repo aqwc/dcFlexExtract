@@ -112,6 +112,7 @@ Details and checks: [*Exact or MARS gridding*](#exact-or-mars-gridding---griddin
 | option | meaning |
 |---|---|
 | `--once` | one step (collect finished jobs, submit new ones), then exit; for cron or short jobs. Without it the program loops until everything is done |
+| `--skip-missing` | with `--source mixed` or `arco`: leave out days whose data is missing in ARCO-ERA5 and go on; they are listed at the end and `<outdir>/get_missing_from_mars.sh` fetches them from MARS; see *Holes in ARCO-ERA5* |
 | `--poll SECONDS` | wait when nothing changed, and the shortest time between two status checks of the same queued CDS job (default 60). A refused request is split and its parts are submitted at once, without waiting, so a short `--poll` is not needed to speed that up (and a very short one means many status calls to CDS) |
 | `--inflight-mars N` | open MARS jobs, i.e. model levels (default 2); MARS runs one request per user at a time, the others wait |
 | `--inflight-sfc N` | open single-levels jobs (default 3) |
@@ -346,6 +347,8 @@ What to know before using it:
   the earliest end counts) and the final-ERA5 stores end months earlier; days after that are preliminary ERA5T. If a day
   of the run is missing, `download` stops before sending anything and tells you from which date to use `--source mars`.
   A run cannot mix the two sources.
+* **Holes.** Within its dates, ARCO-ERA5 can still lack single objects (seen: CIWC of 2026-04-10, 17-23 UTC, HTTP
+  404). See *Holes in ARCO-ERA5* below.
 * **ETADOT and levels.** As with MARS data, the ground boundary needs levels that end at 137.
 * Needs `numcodecs` (part of any zarr installation) and, for `--source arco`, `netCDF4`; `setup` installs what the modules lack. Data: Copernicus
   Climate Change Service (ERA5), via Google's ARCO-ERA5; see `NOTICE.md` for the licence and the citation.
@@ -369,6 +372,22 @@ It reads about 0.75 GB per day before the model levels (0.8 GB per hour), and ne
 * Fluxes need one day before and one after the run, as with CDS. `download` stops at once if the first or last file is
   not in the bucket yet (ARCO ends a few weeks before today).
 * `--pressure` must stay `lnsp`. Use a new `--outdir` when you change `--source`.
+
+### Holes in ARCO-ERA5 (`--skip-missing`)
+
+ARCO-ERA5 sometimes lacks an object although the days around it are there (Google's bucket answers HTTP 404; this is
+not a network fault, so retrying does not help). Without `--skip-missing` the download stops at the first such object
+and names it. With `--skip-missing` it leaves out the whole day (MARS delivers days) and goes on. At the end it lists
+the days, in red on a terminal, and writes two files into the output directory:
+
+* `arco_missing.txt`: the days and the first missing object of each;
+* `get_missing_from_mars.sh`: one `dcfe.sh download --source mars` line per run of consecutive days, with the area,
+  grid, levels and directories of your run. It needs a CDS account and waits in the MARS queue.
+
+Run the script, then `process` with the same options as before: it finds the MARS files in the raw directory by
+content. Model levels from MARS are gridded the MARS way (as with `--gridding mars`), so those days differ slightly
+from ARCO days made with `--gridding exact`. A later `download --skip-missing` tries the days again (Google may fill the
+hole) and rewrites both files; a download that is complete removes them.
 
 ### Keeping the global data (`--arco-cache`)
 

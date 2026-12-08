@@ -18,6 +18,7 @@ from __future__ import annotations
 import logging
 import os
 import time
+import urllib.error
 import urllib.request
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -41,8 +42,16 @@ def nc_url(var: str, day: date) -> str:
     return URL.format(y=day.year, m=day.month, d=day.day, v=var)
 
 
+class NcMissing(OSError):
+    """the file does not exist in the bucket (HTTP 404/403): a hole in ARCO-ERA5, not a network fault"""
+
+    def __init__(self, url: str):
+        super().__init__(url)
+        self.url = url
+
+
 def fetch(url: str, dest: Path, tries: int = 4) -> None:
-    """Download to dest (via dest.part); a few retries on network errors."""
+    """Download to dest (via dest.part); a few retries on network errors, none when the file does not exist."""
     part = dest.with_name(dest.name + ".part")
     for k in range(tries):
         try:
@@ -56,6 +65,14 @@ def fetch(url: str, dest: Path, tries: int = 4) -> None:
                     raise OSError(f"incomplete download: {got} of {size} bytes")
             os.replace(part, dest)
             return
+        except urllib.error.HTTPError as e:
+            if e.code in (403, 404):
+                part.unlink(missing_ok=True)
+                raise NcMissing(url) from e
+            if k == tries - 1:
+                raise
+            LOG.warning("%s: %s; retrying", url.rsplit("/", 3)[-2], e)
+            time.sleep(5 * (k + 1))
         except OSError as e:
             if k == tries - 1:
                 raise
@@ -165,9 +182,13 @@ class NcDownloader:
     `final_until` (final ERA5) are kept there and taken from there."""
 
     def __init__(self, cfg: Config, log: Callable[[str], None] = LOG.info, fetch_fn: Callable[[str, Path], None] = fetch,
-                 cache: ObjectCache | None = None, final_until: date | None = None):
+                 cache: ObjectCache | None = None, final_until: date | None = None,
+                 skip_missing: bool = False, on_skip: Callable[[], None] | None = None):
         self.cfg, self.log, self.fetch = cfg, log, fetch_fn
         self.cache, self.final_until = cache, final_until
+        # --skip-missing: tasks whose file is missing in the bucket -> its URL; left out of this run
+        self.skip_missing, self.on_skip = skip_missing, on_skip
+        self.skipped: dict[tuple[str, date], str] = {}
         pad = timedelta(days=era5.FLUX_PAD_DAYS)
         days = lambda a, b: [a + timedelta(days=i) for i in range((b - a).days + 1)]
         self.tasks = [("static", cfg.start)] + [("sl", d) for d in days(cfg.start, cfg.end)] + \
@@ -176,7 +197,7 @@ class NcDownloader:
         self.lat, self.lon = box_axes(cfg)
 
     def pending(self):
-        return [t for t in self.tasks if not raw_path(self.cfg, *t).exists()]
+        return [t for t in self.tasks if t not in self.skipped and not raw_path(self.cfg, *t).exists()]
 
     def summary(self) -> dict[str, int]:
         n = len(self.pending())
@@ -215,8 +236,17 @@ class NcDownloader:
         scratch.mkdir(parents=True, exist_ok=True)
         series: dict[str, tuple[list[datetime], np.ndarray]] = {}
         before = (self.cache.hits, self.cache.added) if self.cache else None
-        for name, var in _kind_vars(kind).items():
-            series[name] = self._read(var, day, scratch)
+        try:
+            for name, var in _kind_vars(kind).items():
+                series[name] = self._read(var, day, scratch)
+        except NcMissing as e:
+            if not self.skip_missing:
+                raise
+            self.skipped[(kind, day)] = e.url
+            LOG.warning("ARCO-ERA5 has no %s: %s fields of %s skipped, to be taken from MARS", e.url, kind, f"{day:%Y-%m-%d}")
+            if self.on_skip:
+                self.on_skip()
+            return True
         items = []
         if kind == "static":                                    # as in the MARS data: the fields of 00 UTC
             for name, (times, a) in series.items():
