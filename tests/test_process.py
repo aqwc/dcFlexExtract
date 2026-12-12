@@ -5,6 +5,7 @@
 # Builds on flex_extract, (C) 2014-2020 Anne Philipp, Leopold Haimberger and Petra Seibert
 # (CC BY 4.0; https://www.flexpart.eu/wiki/FpInputMetEcmwf). See NOTICE.md.
 
+import pytest
 from datetime import datetime
 
 from dcfe.config import Config
@@ -68,3 +69,24 @@ def test_grid_size_check_sees_tiles_and_foreign_grids(tmp_path):
     eccodes.codes_release(g)
     sizes = RawIndex.from_dir(tmp_path).grid_sizes()
     assert sizes == {n: 1} and n != expected_grid_size(cfg)       # a sample grid is not the domain: process refuses
+
+
+def _fake_build(ix, cfg, T, exe, outdir, scratch, keep, boundary):
+    if T.hour == 7 and boundary == "fail":
+        raise RuntimeError("boom")
+    f = outdir / f"h{T:%H}"
+    f.write_text(str(T))
+    return f
+
+
+def test_build_hours_in_processes(tmp_path, monkeypatch):
+    from datetime import datetime
+    from dcfe import process
+    monkeypatch.setattr(process, "build_hour", _fake_build)
+    todo = [datetime(2022, 1, 1, h) for h in range(12)]
+    got = []
+    process.build_hours(None, None, todo, "exe", tmp_path, tmp_path, False, "ground", 4, lambda T, f: got.append((T, f.name)))
+    assert sorted(got) == [(T, f"h{T:%H}") for T in todo]
+    assert sorted(p.name for p in tmp_path.iterdir()) == sorted(f"h{T:%H}" for T in todo)
+    with pytest.raises(RuntimeError, match="boom"):                     # an error in a worker stops the run
+        process.build_hours(None, None, todo, "exe", tmp_path, tmp_path, False, "fail", 4, lambda T, f: None)

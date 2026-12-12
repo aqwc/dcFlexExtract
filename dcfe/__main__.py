@@ -136,6 +136,8 @@ _HELP = (
         ("--etadot-boundary ground|top", "vertical velocity: integrate from the ground, where it is zero (default, "
          "correct for any level range), or from the top of the retrieved levels as flex_extract did (reproduces "
          "old output; wrong unless level 1 is included)"),
+        ("--threads N", "hours built at the same time, in separate processes (default: all cores of the job; 1 = one "
+         "at a time)"),
         ("--exe PATH", "calc_etadot executable (--pressure spectral only)"),
         ("--scratch DIR, --keep-scratch", "per-hour working files (default <outdir>/.scratch); keep them"),
     ], None),
@@ -233,6 +235,10 @@ def build_parser():
     _outdir_arg(pr, "the hourly FLEXPART files are written here")
     pr.add_argument("--rawdir", default=None,
                     help="directory searched recursively for *.grb, any source (default: <outdir>/raw)")
+    pr.add_argument("--threads", type=int, default=None, metavar="N",
+                    help="hours built at the same time, in separate processes. Default: all cores of the job (the "
+                         "Slurm allocation or the CPUs this process may use); 1 = one at a time. Each process holds "
+                         "the data of one hour")
     pr.add_argument("--exe", default=str(Path(__file__).resolve().parent.parent / "fortran" / "calc_etadot"),
                     help="calc_etadot executable (only used with --pressure spectral)")
     pr.add_argument("--scratch", default=None, help="scratch dir (default: <outdir>/.scratch)")
@@ -272,7 +278,7 @@ def _cfg(a):
 def cmd_process(a):
     from . import gridrecord
     from .gribcount import count_messages
-    from .process import build_hour, hours, missing, out_name
+    from .process import build_hours, hours, missing, out_name
     from .rawindex import RawIndex
     cfg = _cfg(a)
     LOG.info("raw data: %s   output: %s   ETADOT boundary: %s   pressure: %s", cfg.rawdir, cfg.outdir, a.etadot_boundary, cfg.pressure)
@@ -312,26 +318,28 @@ def cmd_process(a):
     record_due = not old_output                              # with the first hourly file of a directory
     out.mkdir(parents=True, exist_ok=True)
     scratch = Path(a.scratch) if a.scratch else out / ".scratch"
-    bad = 0
+    bad, todo = 0, []
     for T in hours(cfg):
         miss = missing(ix, cfg, T)
         if a.check or miss:
             LOG.info("%s: %s", out_name(cfg, T), "ok" if not miss else "MISSING " + ", ".join(miss))
             bad += bool(miss)
             continue
-        existed = (out / out_name(cfg, T)).exists()
+        if (out / out_name(cfg, T)).exists():
+            LOG.info("exists, skipped: %s", out_name(cfg, T))
+            continue
         if record_due:
             if confirmed and all(confirmed):
                 gridrecord.write(out, cfg.gridding)
             else:
                 gridrecord.forget(out)                          # a record left over from files that are gone
             record_due = False
-        f = build_hour(ix, cfg, T, a.exe, out, scratch, a.keep_scratch, a.etadot_boundary)
-        if existed:
-            LOG.info("exists, skipped: %s", f.name)
-        else:
-            LOG.info("wrote %s", f.name)
-            LOG.debug("output %s: %d bytes, %d messages", f, f.stat().st_size, count_messages(str(f)))
+        todo.append(T)
+
+    def done(T, f):
+        LOG.info("wrote %s", f.name)
+        LOG.debug("output %s: %d bytes, %d messages", f, f.stat().st_size, count_messages(str(f)))
+    build_hours(ix, cfg, todo, a.exe, out, scratch, a.keep_scratch, a.etadot_boundary, _threads(a.threads), done)
     LOG.info("%s", "missing data for %d hour(s)" % bad if bad else "all hours complete")
     if a.remove_raw and not a.check:
         if bad or not all((out / out_name(cfg, T)).exists() for T in hours(cfg)):

@@ -127,6 +127,7 @@ Details and checks: [*Exact or MARS gridding*](#exact-or-mars-gridding---griddin
 | `--check` | only report what is missing for each hour; writes nothing |
 | `--remove-raw` | when every hour is written, delete the raw files the run used and the download manifest; see *Removing raw files* |
 | `--etadot-boundary ground\|top` | vertical velocity integrated from the ground (default) or, as flex_extract did, from the top of the retrieved levels; see *Vertical velocity* |
+| `--threads N` | hours built at the same time, each in its own process (default: all cores of the job, i.e. the Slurm allocation or the CPUs the process may use; `1` = one at a time). Memory is that of one hour per process. The hours are independent, so the speed-up is close to N until the disk is the limit; the log lines come in the order the hours finish |
 | `--exe PATH` | the `calc_etadot` executable (only for `--pressure spectral`) |
 | `--scratch DIR`, `--keep-scratch` | per-hour working files (default `<outdir>/.scratch`); keep them after the run |
 

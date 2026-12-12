@@ -249,6 +249,40 @@ def build_hour(ix: RawIndex, cfg: Config, T: datetime, exe: str | Path, outdir: 
     return final
 
 
+_JOB: tuple = ()          # arguments of build_hour shared with the worker processes (set before they are forked)
+
+
+def _work(T: datetime) -> Path:
+    ix, cfg, exe, outdir, scratch, keep, boundary = _JOB
+    return build_hour(ix, cfg, T, exe, outdir, scratch, keep, boundary)
+
+
+def build_hours(ix: RawIndex, cfg: Config, todo: list[datetime], exe, outdir: Path, scratch: Path,
+                keep_scratch: bool, etadot_boundary: str, threads: int, done) -> None:
+    """Build the hours of `todo`, calling done(T, path) as each is finished. One worker process per thread (forked,
+    so the raw index is shared, not copied; ecCodes is not used from threads). The hours are independent: each reads
+    the raw files and writes its own output and scratch directory. An error stops the run after the hours already
+    running have finished, as in the serial case."""
+    global _JOB
+    if threads <= 1 or len(todo) <= 1:
+        for T in todo:
+            done(T, build_hour(ix, cfg, T, exe, outdir, scratch, keep_scratch, etadot_boundary))
+        return
+    import multiprocessing
+    from concurrent.futures import ProcessPoolExecutor, as_completed
+    _JOB = (ix, cfg, exe, outdir, scratch, keep_scratch, etadot_boundary)
+    LOG.info("building %d hours with %d processes", len(todo), min(threads, len(todo)))
+    with ProcessPoolExecutor(min(threads, len(todo)), mp_context=multiprocessing.get_context("fork")) as ex:
+        futs = {ex.submit(_work, T): T for T in todo}
+        try:
+            for f in as_completed(futs):
+                done(futs[f], f.result())
+        except BaseException:
+            for f in futs:
+                f.cancel()
+            raise
+
+
 def remove_raw(ix: RawIndex, cfg: Config) -> list[Path]:
     """Delete the raw files this run used, once every hourly output exists (the caller checks that). A file is only
     removed if all its time-dependent messages lie inside the period plus the flux padding, so data for days that
