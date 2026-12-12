@@ -513,11 +513,20 @@ flex_extract did, from the top of the retrieved levels; see <em>Vertical
 velocity</em></td>
 </tr>
 <tr class="even">
+<td><code>--threads N</code></td>
+<td>hours built at the same time, each in its own process (default: all
+cores of the job, i.e. the Slurm allocation or the CPUs the process may
+use; <code>1</code> = one at a time). Memory is that of one hour per
+process. The hours are independent, so the speed-up is close to N until
+the disk is the limit; the log lines come in the order the hours
+finish</td>
+</tr>
+<tr class="odd">
 <td><code>--exe PATH</code></td>
 <td>the <code>calc_etadot</code> executable (only for
 <code>--pressure spectral</code>)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>--scratch DIR</code>, <code>--keep-scratch</code></td>
 <td>per-hour working files (default
 <code>&lt;outdir&gt;/.scratch</code>); keep them after the run</td>
