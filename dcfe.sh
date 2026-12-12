@@ -41,6 +41,8 @@ site_modules_base
 PY=${DCFE_PY:-}
 [[ -z $PY && -x $ROOT/.venv/bin/python ]] && PY=$ROOT/.venv/bin/python
 PY=${PY:-python3}
+# dcfe parallelises itself (--threads): one thread per BLAS call, or the threads would oversubscribe the cores
+export OPENBLAS_NUM_THREADS=${OPENBLAS_NUM_THREADS:-1} OMP_NUM_THREADS=${OMP_NUM_THREADS:-1} MKL_NUM_THREADS=${MKL_NUM_THREADS:-1}
 export PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}"
 EXE=$ROOT/fortran/calc_etadot
 

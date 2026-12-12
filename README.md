@@ -116,6 +116,7 @@ Details and checks: [*Exact or MARS gridding*](#exact-or-mars-gridding---griddin
 | `--poll SECONDS` | wait when nothing changed, and the shortest time between two status checks of the same queued CDS job (default 60). A refused request is split and its parts are submitted at once, without waiting, so a short `--poll` is not needed to speed that up (and a very short one means many status calls to CDS) |
 | `--inflight-mars N` | open MARS jobs, i.e. model levels (default 2); MARS runs one request per user at a time, the others wait |
 | `--inflight-sfc N` | open single-levels jobs (default 3) |
+| `--threads N` | with `--source mixed` or `arco`: threads that build the model-level hours (the levels of one hour are synthesised in parallel). Default: all cores of the job (the Slurm allocation, or the CPUs the process may use); `1` = one thread. Memory grows only a little with N (the Legendre tables, several GB on a large area, are shared). The launcher sets the BLAS libraries to one thread each unless you set `OPENBLAS_NUM_THREADS` yourself, so the threads do not fight each other |
 | `--split-order LIST` | how a request that CDS refuses is made smaller, first to last: any of `days`, `variables`, `area`, `levels`, `hours` (default in that order); kinds left out are never used. See *What the downloader does* |
 | `--spans ML=30,SL=31` | days per request to try first, by group (`ML LNSP SL SP FLUX`); default: the whole period (single-level groups: one calendar month). Normally not needed |
 

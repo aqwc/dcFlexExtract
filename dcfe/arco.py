@@ -204,8 +204,9 @@ class HourBuilder:
     """Reads and evaluates the fields of one hour. Keeps what does not change between hours (hybrid
     coefficients, Legendre tables, interpolation weights)."""
 
-    def __init__(self, cfg: Config, store: Store):
+    def __init__(self, cfg: Config, store: Store, threads: int = 1):
         self.cfg, self.store = cfg, store
+        self.threads = max(1, int(threads))
         self.lat, self.lon = box_axes(cfg)
         self.A, self.B = store.hybrid_coefficients()
         self.nlev = len(self.A) - 1
@@ -263,29 +264,54 @@ class HourBuilder:
         lnsp_flat = st.chunk(SURF, "lnsp", isf, 0)
         bs = self._spectral(lnsp_flat.size)
         gg, plan, wl = self._reduced()
-        blocks = [list(range(a, min(a + BLOCK, self.nlev + 1))) for a in range(1, self.nlev + 1, BLOCK)]
+        # blocks of levels are independent: with several threads the block size shrinks so that every thread has
+        # one (the matrix products and FFT-free sums release the GIL; the Legendre tables are shared, read-only)
+        size = BLOCK if self.threads == 1 else max(4, min(BLOCK, -(-self.nlev // self.threads)))
+        blocks = [list(range(a, min(a + size, self.nlev + 1))) for a in range(1, self.nlev + 1, size)]
         out = {n: {} for n in ("U", "V", "T", "Q", "CLWC", "CIWC")}
         D, UV = {}, {}
-        pending = self._request(blocks[0], iw, im, requests)
-        for i, block in enumerate(blocks):
-            nxt = self._request(blocks[i + 1], iw, im, requests) if i + 1 < len(blocks) else None     # prefetch the next block
-            got = {k: f.result() for k, f in pending.items()}
-            for k, v in zip(block, spectral.scalar([got[("d", k)] for k in block], bs)):
-                D[k] = v
+
+        def one(block, f):
+            """synthesise one block of levels from its chunks (futures `f`); returns what to collect"""
+            got = {k: v.result() for k, v in f.items()}
+            r = {"D": dict(zip(block, spectral.scalar([got[("d", k)] for k in block], bs))), "UV": {}, "out": {}}
             uv = [k for k in block if k in self.vo_levels]
             if uv:
                 u, v = spectral.winds([got[("vo", k)] for k in uv], [got[("d", k)] for k in uv], bs)
-                for j, k in enumerate(uv):
-                    UV[k] = (u[j], v[j])
+                r["UV"] = {k: (u[j], v[j]) for j, k in enumerate(uv)}
             tl = [k for k in block if k in self.wanted]
             if tl:
+                o = {n: {} for n in ("U", "V", "T", "Q", "CLWC", "CIWC")}
                 for k, v in zip(tl, spectral.scalar([got[("t", k)] for k in tl], bs)):
-                    out["T"][k] = v
+                    o["T"][k] = v
                 for k in tl:
-                    out["U"][k], out["V"][k] = UV[k]
+                    o["U"][k], o["V"][k] = r["UV"][k]
                     for name, var in (("Q", "q"), ("CLWC", "clwc"), ("CIWC", "ciwc")):
-                        out[name][k] = spectral.ReducedGG.apply((plan, wl), got[(var, k)].astype(float))
-            pending = nxt
+                        o[name][k] = spectral.ReducedGG.apply((plan, wl), got[(var, k)].astype(float))
+                r["out"] = o
+            return r
+
+        def collect(r):
+            D.update(r["D"]); UV.update(r["UV"])
+            for n, d in r["out"].items():
+                out[n].update(d)
+
+        if self.threads == 1:
+            pending = self._request(blocks[0], iw, im, requests)
+            for i, block in enumerate(blocks):
+                nxt = self._request(blocks[i + 1], iw, im, requests) if i + 1 < len(blocks) else None     # prefetch the next block
+                collect(one(block, pending))
+                pending = nxt
+        else:
+            # at most `threads` blocks are in flight (their chunks are requested when the block is started):
+            # memory is that of the single-thread run plus the temporaries of the running blocks
+            ex = ThreadPoolExecutor(self.threads)
+            try:
+                futs = [ex.submit(lambda b=b: one(b, self._request(b, iw, im, requests))) for b in blocks]
+                for f in futs:
+                    collect(f.result())
+            finally:
+                ex.shutdown(wait=True, cancel_futures=True)
         lnsp, gx, gy = spectral.gradient_scalar(lnsp_flat, bs)
         H = spectral.continuity_flux(D, {k: v[0] for k, v in UV.items()}, {k: v[1] for k, v in UV.items()},
                                      lnsp, gx, gy, self.A, self.B)
@@ -347,8 +373,8 @@ class ArcoDownloader:
     unfinished work is written as .part and renamed."""
 
     def __init__(self, cfg: Config, store: Store | None = None, log: Callable[[str], None] = LOG.info,
-                 skip_missing: bool = False, on_skip: Callable[[], None] | None = None):
-        self.cfg, self.log = cfg, log
+                 skip_missing: bool = False, on_skip: Callable[[], None] | None = None, threads: int = 1):
+        self.cfg, self.log, self.threads = cfg, log, threads
         self.store = store or Store()
         # --skip-missing: days with an object missing in the bucket -> the first missing URL; left out of this run
         self.skip_missing, self.on_skip = skip_missing, on_skip
@@ -374,7 +400,7 @@ class ArcoDownloader:
         cache = self.store.cache
         before = (cache.hits, cache.added) if cache else None
         if self._builder is None:
-            self._builder = HourBuilder(self.cfg, self.store)
+            self._builder = HourBuilder(self.cfg, self.store, self.threads)
         b = self._builder
         try:
             h = b.build(T)
