@@ -115,6 +115,18 @@ def test_hour_has_the_expected_fields(tmp_path):
     assert all(0 < v.min() and v.max() < 1e-3 for v in h.fields["Q"].values())    # interpolation stays within the data
 
 
+def test_threads_give_the_same_hour(tmp_path):
+    """levels in parallel blocks (--threads) change nothing but the speed"""
+    T = datetime(2023, 8, 30, 14)
+    one = arco.HourBuilder(cfg(tmp_path), arco.Store(get=FakeBucket()), threads=1).build(T)
+    many = arco.HourBuilder(cfg(tmp_path), arco.Store(get=FakeBucket()), threads=5).build(T)
+    assert np.array_equal(one.lnsp, many.lnsp) and set(one.fields) == set(many.fields)
+    for name in one.fields:
+        assert sorted(one.fields[name]) == sorted(many.fields[name])
+        for k in one.fields[name]:
+            assert np.array_equal(one.fields[name][k], many.fields[name][k]), (name, k)
+
+
 def test_etadot_of_the_hour_survives_the_conversion_in_process(tmp_path):
     """the eta_dot we write is turned into H by etadot.half_level_flux; H must vanish at the ground and
     satisfy the continuity H(k+1/2) - H(k-1/2) = -(dB_k * dps/dt + S_k) that it was built from"""

@@ -463,13 +463,24 @@ per user at a time, the others wait</td>
 <td>open single-levels jobs (default 3)</td>
 </tr>
 <tr class="even">
+<td><code>--threads N</code></td>
+<td>with <code>--source mixed</code> or <code>arco</code>: threads that
+build the model-level hours (the levels of one hour are synthesised in
+parallel). Default: all cores of the job (the Slurm allocation, or the
+CPUs the process may use); <code>1</code> = one thread. Memory grows
+only a little with N (the Legendre tables, several GB on a large area,
+are shared). The launcher sets the BLAS libraries to one thread each
+unless you set <code>OPENBLAS_NUM_THREADS</code> yourself, so the
+threads do not fight each other</td>
+</tr>
+<tr class="odd">
 <td><code>--split-order LIST</code></td>
 <td>how a request that CDS refuses is made smaller, first to last: any
 of <code>days</code>, <code>variables</code>, <code>area</code>,
 <code>levels</code>, <code>hours</code> (default in that order); kinds
 left out are never used. See <em>What the downloader does</em></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>--spans ML=30,SL=31</code></td>
 <td>days per request to try first, by group
 (<code>ML LNSP SL SP FLUX</code>); default: the whole period

@@ -10,6 +10,7 @@
 download, process and cleanup write a complete log of the run into <outdir>/logs/ (see runlog.py)."""
 import argparse
 import json
+import os
 import sys
 from datetime import timedelta
 from pathlib import Path
@@ -120,6 +121,7 @@ _HELP = (
         ("--inflight-mars N", "open MARS jobs, i.e. model levels (default 2). MARS runs one request per user at a "
          "time, the others wait in the queue."),
         ("--inflight-sfc N", "open single-levels jobs (default 3)"),
+        ("--threads N", "with --source mixed or arco: threads for the model-level hours (default: all cores of the job)"),
         ("--split-order LIST", "how a request that CDS refuses is made smaller, first to last. Kinds: days, "
          "variables, area, levels, hours (default in that order). Kinds not listed are never used. Leave out "
          "'area' to keep every file whole-area (tiles cannot be assembled yet). "
@@ -205,6 +207,10 @@ def build_parser():
                    help="with --source mixed or arco: leave out days whose data is missing in ARCO-ERA5 and go on; "
                         "they are listed in <outdir>/arco_missing.txt, and <outdir>/get_missing_from_mars.sh gets "
                         "them with --source mars")
+    d.add_argument("--threads", type=int, default=None, metavar="N",
+                   help="with --source mixed or arco: threads used to build the model-level hours (levels are "
+                        "synthesised in parallel). Default: all cores of the job (the Slurm allocation or the CPUs this "
+                        "process may use); 1 = one thread. Memory grows a little with N")
     d.add_argument("--poll", type=float, default=60,
                    help="seconds to wait when nothing changed, and the shortest time between two status checks of a "
                         "queued CDS job (default 60). Refusals are split and retried at once, not after this wait")
@@ -351,7 +357,19 @@ def cmd_cleanup(a):
     return 0
 
 
-def _arco_sources(cfg, skip_missing=False):
+def _threads(n) -> int:
+    """--threads, or all the cores this job may use (Slurm allocation, taskset/cgroup limit)"""
+    if n is not None:
+        if n < 1:
+            raise SystemExit("dcfe: --threads must be at least 1")
+        return n
+    try:
+        return len(os.sched_getaffinity(0))
+    except AttributeError:
+        return os.cpu_count() or 1
+
+
+def _arco_sources(cfg, skip_missing=False, threads=None):
     """(model-level downloader, NetCDF downloader or None, one-step function) for --source mixed/arco, else Nones.
     With skip_missing, a day whose data is missing in ARCO-ERA5 is left out and noted (arcogaps.py) at once."""
     if cfg.source == "mars":
@@ -380,7 +398,8 @@ def _arco_sources(cfg, skip_missing=False):
             raise SystemExit(f"dcfe: --arco-cache {cfg.arco_cache}: {e}")
         cache = ObjectCache(cfg.arco_cache)
     ml = arco.ArcoDownloader(cfg, store=arco.Store(cache=cache), skip_missing=skip_missing,
-                             on_skip=lambda: _note_gaps(cfg, ml, nc))
+                             on_skip=lambda: _note_gaps(cfg, ml, nc),
+                             threads=_threads(threads))
     stable = arco.check_range(cfg, ml.store)               # stops here, before anything is sent, if a day is missing
     if cfg.end > stable:
         LOG.warning("%s onwards the ARCO-ERA5 data is preliminary (ERA5T) and may still be revised by ECMWF",
@@ -440,7 +459,7 @@ def _download(a):
     from .download import Downloader
     cfg = _cfg(a)
     LOG.info("raw data: %s", cfg.rawdir)
-    ml, nc, step = _arco_sources(cfg, a.skip_missing)
+    ml, nc, step = _arco_sources(cfg, a.skip_missing, a.threads)
     if cfg.source == "arco":                                # no CDS account, no queue: all local work
         while step():
             pass
